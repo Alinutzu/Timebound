@@ -32,6 +32,7 @@ import StatisticsUI from './ui/StatisticsUI.js';
 import DailyRewardUI from './ui/DailyRewardUI.js';
 import AutomationUI from './ui/AutomationUI.js';
 import PuzzleUI from './ui/PuzzleUI.js';
+import TutorialUI from './ui/TutorialUI.js';
 import badgeManager from './ui/BadgeManager.js';
 import confirmModal from './ui/ConfirmModal.js';
 
@@ -201,6 +202,7 @@ function initUI() {
     new ShopUI('shop-container');
     new StatisticsUI('statistics-container');
     new ArenaUI('arena-container');
+    new TutorialUI();
     
     // Update last save time
     updateLastSaveTime();

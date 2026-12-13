@@ -234,7 +234,7 @@ var AuthManager = /*#__PURE__*/function () {
 var authManager = new AuthManager();
 var _default = exports["default"] = authManager;
 
-},{"../services/api.js":20,"../utils/EventBus.js":67,"../utils/Logger.js":69}],2:[function(require,module,exports){
+},{"../services/api.js":20,"../utils/EventBus.js":68,"../utils/Logger.js":70}],2:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -528,7 +528,7 @@ var ResourceAPI = /*#__PURE__*/function () {
 var resourceApi = new ResourceAPI();
 var _default = exports["default"] = resourceApi;
 
-},{"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69}],3:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70}],3:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -864,7 +864,7 @@ if (_config["default"].DEBUG_MODE) {
 }
 var _default = exports["default"] = game;
 
-},{"../config.js":3,"../systems/AchievementSystem.js":21,"../systems/AscensionSystem.js":22,"../systems/AutomationSystem.js":23,"../systems/BossSystem.js":24,"../systems/DailyRewardSystem.js":25,"../systems/GuardianSystem.js":26,"../systems/QuestSystem.js":28,"../systems/RealmSystem.js":29,"../systems/ShopSystem.js":30,"../systems/StatisticsSystem.js":31,"../systems/StructureSystem.js":32,"../systems/TutorialSystem.js":33,"../systems/UpgradeQueueSystem.js":34,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./PersistenceManager.js":6,"./StateManager.js":8,"./TickManager.js":9}],5:[function(require,module,exports){
+},{"../config.js":3,"../systems/AchievementSystem.js":21,"../systems/AscensionSystem.js":22,"../systems/AutomationSystem.js":23,"../systems/BossSystem.js":24,"../systems/DailyRewardSystem.js":25,"../systems/GuardianSystem.js":26,"../systems/QuestSystem.js":28,"../systems/RealmSystem.js":29,"../systems/ShopSystem.js":30,"../systems/StatisticsSystem.js":31,"../systems/StructureSystem.js":32,"../systems/TutorialSystem.js":33,"../systems/UpgradeQueueSystem.js":34,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./PersistenceManager.js":6,"./StateManager.js":8,"./TickManager.js":9}],5:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1145,7 +1145,7 @@ var LifecycleManager = /*#__PURE__*/function () {
 var lifecycleManager = new LifecycleManager();
 var _default = exports["default"] = lifecycleManager;
 
-},{"../utils/Logger.js":69}],6:[function(require,module,exports){
+},{"../utils/Logger.js":70}],6:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1539,7 +1539,7 @@ var PersistenceManager = /*#__PURE__*/function () {
 var persistenceManager = new PersistenceManager();
 var _default = exports["default"] = persistenceManager;
 
-},{"../config.js":3,"../services/api.js":20,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./SaveManager.js":7,"./StateManager.js":8}],7:[function(require,module,exports){
+},{"../config.js":3,"../services/api.js":20,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./SaveManager.js":7,"./StateManager.js":8}],7:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1687,7 +1687,7 @@ var SaveManager = /*#__PURE__*/function () {
 var saveManager = new SaveManager();
 var _default = exports["default"] = saveManager;
 
-},{"../config.js":3,"../utils/Logger.js":69}],8:[function(require,module,exports){
+},{"../config.js":3,"../utils/Logger.js":70}],8:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2707,7 +2707,7 @@ var StateManager = /*#__PURE__*/function () {
 var stateManager = new StateManager();
 var _default = exports["default"] = stateManager;
 
-},{"../config.js":3,"../utils/EventBus.js":67,"../utils/Logger.js":69}],9:[function(require,module,exports){
+},{"../config.js":3,"../utils/EventBus.js":68,"../utils/Logger.js":70}],9:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3279,7 +3279,7 @@ var TickManager = /*#__PURE__*/function () {
 var tickManager = new TickManager();
 var _default = exports["default"] = tickManager;
 
-},{"../config.js":3,"../systems/GuardianSystem.js":26,"../systems/RealmSystem.js":29,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./LifecycleManager.js":5,"./StateManager.js":8}],10:[function(require,module,exports){
+},{"../config.js":3,"../systems/GuardianSystem.js":26,"../systems/RealmSystem.js":29,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./LifecycleManager.js":5,"./StateManager.js":8}],10:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8314,6 +8314,7 @@ var _StatisticsUI = _interopRequireDefault(require("./ui/StatisticsUI.js"));
 var _DailyRewardUI = _interopRequireDefault(require("./ui/DailyRewardUI.js"));
 var _AutomationUI = _interopRequireDefault(require("./ui/AutomationUI.js"));
 var _PuzzleUI = _interopRequireDefault(require("./ui/PuzzleUI.js"));
+var _TutorialUI = _interopRequireDefault(require("./ui/TutorialUI.js"));
 var _BadgeManager = _interopRequireDefault(require("./ui/BadgeManager.js"));
 var _ConfirmModal = _interopRequireDefault(require("./ui/ConfirmModal.js"));
 var _NotificationManager = _interopRequireDefault(require("./ui/NotificationManager.js"));
@@ -8537,6 +8538,7 @@ function initUI() {
   new _ShopUI["default"]('shop-container');
   new _StatisticsUI["default"]('statistics-container');
   new _ArenaUI["default"]('arena-container');
+  new _TutorialUI["default"]();
 
   // Update last save time
   updateLastSaveTime();
@@ -8988,7 +8990,7 @@ document.addEventListener('click', function (e) {
 });
 // ===== SFÂRȘIT HAPTIC FEEDBACK =====
 
-},{"./api/ResourceAPI.js":2,"./config.js":3,"./core/Game.js":4,"./core/LifecycleManager.js":5,"./core/StateManager.js":8,"./core/TickManager.js":9,"./services/api.js":20,"./systems/MiniGameAchievementSystem.js":27,"./systems/ShopSystem.js":30,"./ui/AchievementsUI.js":36,"./ui/ArenaUI.js":37,"./ui/AutomationUI.js":38,"./ui/BadgeManager.js":39,"./ui/BossesUI.js":40,"./ui/CheatMenu.js":41,"./ui/ConfirmModal.js":42,"./ui/DailyRewardUI.js":43,"./ui/GuardiansUI.js":44,"./ui/ModalManager.js":46,"./ui/NotificationManager.js":47,"./ui/PuzzleUI.js":48,"./ui/QuestsUI.js":49,"./ui/ShopUI.js":50,"./ui/StatisticsUI.js":51,"./ui/StructuresUI.js":52,"./ui/TabManager.js":53,"./ui/UpgradesUI.js":54,"./ui/components/ResourceDisplay.js":61,"./utils/EventBus.js":67,"./utils/Formatters.js":68,"./utils/Logger.js":69}],20:[function(require,module,exports){
+},{"./api/ResourceAPI.js":2,"./config.js":3,"./core/Game.js":4,"./core/LifecycleManager.js":5,"./core/StateManager.js":8,"./core/TickManager.js":9,"./services/api.js":20,"./systems/MiniGameAchievementSystem.js":27,"./systems/ShopSystem.js":30,"./ui/AchievementsUI.js":36,"./ui/ArenaUI.js":37,"./ui/AutomationUI.js":38,"./ui/BadgeManager.js":39,"./ui/BossesUI.js":40,"./ui/CheatMenu.js":41,"./ui/ConfirmModal.js":42,"./ui/DailyRewardUI.js":43,"./ui/GuardiansUI.js":44,"./ui/ModalManager.js":46,"./ui/NotificationManager.js":47,"./ui/PuzzleUI.js":48,"./ui/QuestsUI.js":49,"./ui/ShopUI.js":50,"./ui/StatisticsUI.js":51,"./ui/StructuresUI.js":52,"./ui/TabManager.js":53,"./ui/TutorialUI.js":54,"./ui/UpgradesUI.js":55,"./ui/components/ResourceDisplay.js":62,"./utils/EventBus.js":68,"./utils/Formatters.js":69,"./utils/Logger.js":70}],20:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9150,7 +9152,7 @@ var _default = exports["default"] = {
   }
 };
 
-},{"../utils/EventBus.js":67}],21:[function(require,module,exports){
+},{"../utils/EventBus.js":68}],21:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9662,7 +9664,7 @@ window.claimAchievement = function (achievementKey) {
 };
 var _default = exports["default"] = achievementSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../data/achievements.js":10,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26}],22:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../data/achievements.js":10,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./GuardianSystem.js":26}],22:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -10011,7 +10013,7 @@ var AscensionSystem = /*#__PURE__*/function () {
 var ascensionSystem = new AscensionSystem();
 var _default = exports["default"] = ascensionSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],23:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./UpgradeSystem.js":35}],23:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -10529,7 +10531,7 @@ var AutomationSystem = /*#__PURE__*/function () {
 var automationSystem = new AutomationSystem();
 var _default = exports["default"] = automationSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26,"./QuestSystem.js":28,"./StructureSystem.js":32,"./UpgradeQueueSystem.js":34,"./UpgradeSystem.js":35}],24:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./GuardianSystem.js":26,"./QuestSystem.js":28,"./StructureSystem.js":32,"./UpgradeQueueSystem.js":34,"./UpgradeSystem.js":35}],24:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11135,7 +11137,7 @@ var BossSystem = /*#__PURE__*/function () {
 var bossSystem = new BossSystem();
 var _default = exports["default"] = bossSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/bosses.js":11,"../data/guardians.js":12,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26,"./StructureSystem.js":32}],25:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/bosses.js":11,"../data/guardians.js":12,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./GuardianSystem.js":26,"./StructureSystem.js":32}],25:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11516,7 +11518,7 @@ var DailyRewardSystem = /*#__PURE__*/function () {
 var dailyRewardSystem = new DailyRewardSystem();
 var _default = exports["default"] = dailyRewardSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26}],26:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./GuardianSystem.js":26}],26:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12378,7 +12380,7 @@ var GuardianSystem = /*#__PURE__*/function () {
 var guardianSystem = new GuardianSystem();
 var _default = exports["default"] = guardianSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/guardians.js":12,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],27:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/guardians.js":12,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./UpgradeSystem.js":35}],27:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12731,7 +12733,7 @@ var MiniGameAchievementSystem = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new MiniGameAchievementSystem();
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/miniGameAchievements.js":13,"../utils/EventBus.js":67,"../utils/Logger.js":69}],28:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/miniGameAchievements.js":13,"../utils/EventBus.js":68,"../utils/Logger.js":70}],28:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13415,7 +13417,7 @@ var QuestSystem = /*#__PURE__*/function () {
 var questSystem = new QuestSystem();
 var _default = exports["default"] = questSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/quests.js":14,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],29:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/quests.js":14,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./UpgradeSystem.js":35}],29:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13768,7 +13770,7 @@ var RealmSystem = /*#__PURE__*/function () {
 var realmSystem = new RealmSystem();
 var _default = exports["default"] = realmSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/realms.js":15,"../utils/EventBus.js":67,"../utils/Logger.js":69}],30:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/realms.js":15,"../utils/EventBus.js":68,"../utils/Logger.js":70}],30:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14474,7 +14476,7 @@ var ShopSystem = /*#__PURE__*/function () {
 var shopSystem = new ShopSystem();
 var _default = exports["default"] = shopSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/guardians.js":12,"../data/shop.js":16,"../services/api.js":20,"../ui/games/DailySpinGame.js":64,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26}],31:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/guardians.js":12,"../data/shop.js":16,"../services/api.js":20,"../ui/games/DailySpinGame.js":65,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./GuardianSystem.js":26}],31:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14991,7 +14993,7 @@ var StatisticsSystem = /*#__PURE__*/function () {
 var statisticsSystem = new StatisticsSystem();
 var _default = exports["default"] = statisticsSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"../utils/Logger.js":69,"./AchievementSystem.js":21,"./BossSystem.js":24,"./GuardianSystem.js":26,"./StructureSystem.js":32,"./UpgradeSystem.js":35}],32:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Formatters.js":69,"../utils/Logger.js":70,"./AchievementSystem.js":21,"./BossSystem.js":24,"./GuardianSystem.js":26,"./StructureSystem.js":32,"./UpgradeSystem.js":35}],32:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15595,7 +15597,7 @@ var StructureSystem = /*#__PURE__*/function () {
 var structureSystem = new StructureSystem();
 var _default = exports["default"] = structureSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/structures.js":17,"../systems/RealmSystem.js":29,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26,"./UpgradeSystem.js":35}],33:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/structures.js":17,"../systems/RealmSystem.js":29,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./GuardianSystem.js":26,"./UpgradeSystem.js":35}],33:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16175,7 +16177,7 @@ var TutorialSystem = /*#__PURE__*/function () {
 var tutorialSystem = new TutorialSystem();
 var _default = exports["default"] = tutorialSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],34:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./UpgradeSystem.js":35}],34:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16708,7 +16710,7 @@ var UpgradeQueueSystem = /*#__PURE__*/function () {
 var upgradeQueueSystem = new UpgradeQueueSystem();
 var _default = exports["default"] = upgradeQueueSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],35:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./UpgradeSystem.js":35}],35:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17336,7 +17338,7 @@ var UpgradeSystem = /*#__PURE__*/function () {
 var upgradeSystem = new UpgradeSystem();
 var _default = exports["default"] = upgradeSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/upgrades.js":18,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeQueueSystem.js":34}],36:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/upgrades.js":18,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./UpgradeQueueSystem.js":34}],36:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17544,7 +17546,7 @@ var AchievementsUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = AchievementsUI;
 
-},{"../core/StateManager.js":8,"../data/achievements.js":10,"../systems/AchievementSystem.js":21,"../utils/EventBus.js":67,"./MiniGameStatsUI.js":45}],37:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../data/achievements.js":10,"../systems/AchievementSystem.js":21,"../utils/EventBus.js":68,"./MiniGameStatsUI.js":45}],37:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18064,7 +18066,7 @@ var ArenaUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = ArenaUI;
 
-},{"../api/AuthManager.js":1,"../core/PersistenceManager.js":6,"../services/api.js":20,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./arena/BattleHistory.js":55,"./arena/BattlePanel.js":56,"./arena/BattleResult.js":57,"./arena/GuardianList.js":58,"./arena/Leaderboard.js":59,"socket.io-client":95}],38:[function(require,module,exports){
+},{"../api/AuthManager.js":1,"../core/PersistenceManager.js":6,"../services/api.js":20,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./arena/BattleHistory.js":56,"./arena/BattlePanel.js":57,"./arena/BattleResult.js":58,"./arena/GuardianList.js":59,"./arena/Leaderboard.js":60,"socket.io-client":96}],38:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18135,7 +18137,7 @@ window.toggleAutomation = function (featureKey) {
 new AutomationUI();
 var _default = exports["default"] = AutomationUI;
 
-},{"../systems/AutomationSystem.js":23,"../utils/EventBus.js":67}],39:[function(require,module,exports){
+},{"../systems/AutomationSystem.js":23,"../utils/EventBus.js":68}],39:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18350,7 +18352,7 @@ var BadgeManager = /*#__PURE__*/function () {
 var badgeManager = new BadgeManager();
 var _default = exports["default"] = badgeManager;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69}],40:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70}],40:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18512,7 +18514,7 @@ window.challengeBoss = function (bossKey) {
 };
 var _default = exports["default"] = BossesUI;
 
-},{"../core/StateManager.js":8,"../systems/BossSystem.js":24,"../utils/EventBus.js":67,"../utils/Formatters.js":68}],41:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../systems/BossSystem.js":24,"../utils/EventBus.js":68,"../utils/Formatters.js":69}],41:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18750,7 +18752,7 @@ var CheatMenu = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = CheatMenu;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67}],42:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":68}],42:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18918,7 +18920,7 @@ var DailyRewardUI = /*#__PURE__*/function () {
 new DailyRewardUI();
 var _default = exports["default"] = DailyRewardUI;
 
-},{"../systems/DailyRewardSystem.js":25,"../utils/EventBus.js":67}],44:[function(require,module,exports){
+},{"../systems/DailyRewardSystem.js":25,"../utils/EventBus.js":68}],44:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19256,7 +19258,7 @@ var GuardiansUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = GuardiansUI;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/GuardianSystem.js":26,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"./ConfirmModal.js":42}],45:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/GuardianSystem.js":26,"../utils/EventBus.js":68,"../utils/Formatters.js":69,"./ConfirmModal.js":42}],45:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19387,7 +19389,7 @@ var MiniGameStatsUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new MiniGameStatsUI();
 
-},{"../data/miniGameAchievements.js":13,"../systems/MiniGameAchievementSystem.js":27,"../utils/Formatters.js":68}],46:[function(require,module,exports){
+},{"../data/miniGameAchievements.js":13,"../systems/MiniGameAchievementSystem.js":27,"../utils/Formatters.js":69}],46:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19506,7 +19508,7 @@ var ModalManager = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = ModalManager;
 
-},{"../utils/EventBus.js":67,"../utils/Logger.js":69}],47:[function(require,module,exports){
+},{"../utils/EventBus.js":68,"../utils/Logger.js":70}],47:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19631,7 +19633,7 @@ var NotificationManager = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = NotificationManager;
 
-},{"../utils/EventBus.js":67,"../utils/Logger.js":69}],48:[function(require,module,exports){
+},{"../utils/EventBus.js":68,"../utils/Logger.js":70}],48:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20199,7 +20201,7 @@ var PuzzleUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = PuzzleUI;
 
-},{"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./games/DailySpinGame.js":64,"./games/Game2048.js":65,"./games/Match3Game.js":66}],49:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../utils/EventBus.js":68,"../utils/Logger.js":70,"./games/DailySpinGame.js":65,"./games/Game2048.js":66,"./games/Match3Game.js":67}],49:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20361,7 +20363,7 @@ window.claimQuest = function (questId) {
 };
 var _default = exports["default"] = QuestsUI;
 
-},{"../core/StateManager.js":8,"../systems/QuestSystem.js":28,"../utils/EventBus.js":67,"../utils/Formatters.js":68}],50:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../systems/QuestSystem.js":28,"../utils/EventBus.js":68,"../utils/Formatters.js":69}],50:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20494,7 +20496,7 @@ window.watchAd = function (adType) {
 };
 var _default = exports["default"] = ShopUI;
 
-},{"../systems/ShopSystem.js":30,"../utils/EventBus.js":67,"../utils/Formatters.js":68}],51:[function(require,module,exports){
+},{"../systems/ShopSystem.js":30,"../utils/EventBus.js":68,"../utils/Formatters.js":69}],51:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20619,7 +20621,7 @@ var StatisticsUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = StatisticsUI;
 
-},{"../systems/StatisticsSystem.js":31,"../utils/EventBus.js":67,"./MiniGameStatsUI.js":45}],52:[function(require,module,exports){
+},{"../systems/StatisticsSystem.js":31,"../utils/EventBus.js":68,"./MiniGameStatsUI.js":45}],52:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21063,7 +21065,7 @@ var StructuresUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = StructuresUI;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/RealmSystem.js":29,"../systems/StructureSystem.js":32,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"./components/StructureCard.js":62}],53:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/RealmSystem.js":29,"../systems/StructureSystem.js":32,"../utils/EventBus.js":68,"../utils/Formatters.js":69,"./components/StructureCard.js":63}],53:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21263,7 +21265,208 @@ var TabManager = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = TabManager;
 
-},{"../utils/EventBus.js":67,"../utils/Logger.js":69}],54:[function(require,module,exports){
+},{"../utils/EventBus.js":68,"../utils/Logger.js":70}],54:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports["default"] = void 0;
+var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); } /**
+ * TutorialUI - Draws the tutorial tooltip from TutorialSystem events
+ */
+var TutorialUI = /*#__PURE__*/function () {
+  function TutorialUI() {
+    _classCallCheck(this, TutorialUI);
+    this.tooltip = null;
+    this.target = null;
+    this.position = 'center';
+    this.buttons = [];
+    this.retryTimer = null;
+    this.trackTimer = null;
+    this.bindStaticButtons();
+    this.subscribe();
+  }
+  return _createClass(TutorialUI, [{
+    key: "subscribe",
+    value: function subscribe() {
+      var _this = this;
+      _EventBus["default"].on('tutorial:show-tooltip', function (tooltip) {
+        return _this.show(tooltip);
+      });
+      _EventBus["default"].on('tutorial:hide-tooltip', function () {
+        return _this.hide();
+      });
+    }
+  }, {
+    key: "bindStaticButtons",
+    value: function bindStaticButtons() {
+      var _this2 = this;
+      var nextBtn = document.getElementById('tutorial-next');
+      var skipBtn = document.getElementById('tutorial-skip');
+      nextBtn === null || nextBtn === void 0 || nextBtn.addEventListener('click', function () {
+        var primary = _this2.buttons.find(function (b) {
+          return !b.secondary;
+        });
+        primary === null || primary === void 0 || primary.action();
+      });
+      skipBtn === null || skipBtn === void 0 || skipBtn.addEventListener('click', function () {
+        var secondary = _this2.buttons.find(function (b) {
+          return b.secondary;
+        });
+        secondary === null || secondary === void 0 || secondary.action();
+      });
+    }
+
+    /**
+     * Show one tutorial step
+     */
+  }, {
+    key: "show",
+    value: function show(tooltip) {
+      var el = document.getElementById('tutorial-tooltip');
+      if (!el) return;
+      this.tooltip = el;
+      this.target = tooltip.target || null;
+      this.position = tooltip.position || 'center';
+      this.buttons = tooltip.buttons || [];
+      document.getElementById('tutorial-title').textContent = tooltip.title || '';
+      document.getElementById('tutorial-message').textContent = tooltip.message || '';
+
+      // The Next button only shows when the step does not wait for a game event
+      var nextBtn = document.getElementById('tutorial-next');
+      if (nextBtn) {
+        var hasPrimary = this.buttons.some(function (b) {
+          return !b.secondary;
+        });
+        nextBtn.style.display = hasPrimary ? '' : 'none';
+      }
+      var skipBtn = document.getElementById('tutorial-skip');
+      if (skipBtn) {
+        var hasSecondary = this.buttons.some(function (b) {
+          return b.secondary;
+        });
+        skipBtn.style.display = hasSecondary ? '' : 'none';
+      }
+      el.className = "tutorial-tooltip position-".concat(this.position);
+      el.style.display = 'block';
+      this.place();
+      this.startTracking();
+    }
+
+    /**
+     * Hide the tooltip
+     */
+  }, {
+    key: "hide",
+    value: function hide() {
+      this.stopTracking();
+      if (this.retryTimer) {
+        clearTimeout(this.retryTimer);
+        this.retryTimer = null;
+      }
+      var el = this.tooltip || document.getElementById('tutorial-tooltip');
+      if (el) {
+        el.style.display = 'none';
+        el.style.left = '';
+        el.style.top = '';
+      }
+      this.target = null;
+      this.buttons = [];
+    }
+
+    /**
+     * Put the tooltip near its target, or in the middle of the screen
+     */
+  }, {
+    key: "place",
+    value: function place() {
+      var _this3 = this;
+      var attempt = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
+      var el = this.tooltip;
+      if (!el || el.style.display === 'none') return;
+      if (this.position === 'center' || !this.target) {
+        el.style.left = '';
+        el.style.top = '';
+        return;
+      }
+      var targetEl = document.querySelector(this.target);
+      if (!targetEl) {
+        // The target may render a moment later (for example a closed tab)
+        if (attempt < 10) {
+          this.retryTimer = setTimeout(function () {
+            return _this3.place(attempt + 1);
+          }, 100);
+        } else {
+          el.style.left = '';
+          el.style.top = '';
+        }
+        return;
+      }
+      var rect = targetEl.getBoundingClientRect();
+      var box = el.getBoundingClientRect();
+      var gap = 16;
+      var margin = 8;
+      var left = rect.left + rect.width / 2 - box.width / 2;
+      var top = rect.bottom + gap;
+      if (this.position === 'top') {
+        top = rect.top - box.height - gap;
+      } else if (this.position === 'right') {
+        left = rect.right + gap;
+        top = rect.top + rect.height / 2 - box.height / 2;
+      } else if (this.position === 'left') {
+        left = rect.left - box.width - gap;
+        top = rect.top + rect.height / 2 - box.height / 2;
+      }
+      var maxLeft = Math.max(margin, window.innerWidth - box.width - margin);
+      var maxTop = Math.max(margin, window.innerHeight - box.height - margin);
+      el.style.left = "".concat(Math.min(Math.max(left, margin), maxLeft), "px");
+      el.style.top = "".concat(Math.min(Math.max(top, margin), maxTop), "px");
+    }
+
+    /**
+     * Follow the target when the page scrolls or resizes
+     */
+  }, {
+    key: "startTracking",
+    value: function startTracking() {
+      var _this4 = this;
+      this.stopTracking();
+      var update = function update() {
+        return _this4.place();
+      };
+      window.addEventListener('scroll', update, true);
+      window.addEventListener('resize', update);
+      this.trackTimer = setInterval(update, 200);
+      this.trackCleanup = function () {
+        window.removeEventListener('scroll', update, true);
+        window.removeEventListener('resize', update);
+      };
+    }
+  }, {
+    key: "stopTracking",
+    value: function stopTracking() {
+      if (this.trackTimer) {
+        clearInterval(this.trackTimer);
+        this.trackTimer = null;
+      }
+      if (this.trackCleanup) {
+        this.trackCleanup();
+        this.trackCleanup = null;
+      }
+    }
+  }]);
+}();
+var _default = exports["default"] = TutorialUI;
+
+},{"../utils/EventBus.js":68}],55:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21521,7 +21724,7 @@ var UpgradesUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = UpgradesUI;
 
-},{"../systems/UpgradeQueueSystem.js":34,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"./components/UpgradeQueueDisplay.js":63}],55:[function(require,module,exports){
+},{"../systems/UpgradeQueueSystem.js":34,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":68,"../utils/Formatters.js":69,"./components/UpgradeQueueDisplay.js":64}],56:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21612,7 +21815,7 @@ function _loadBattleHistory() {
   return _loadBattleHistory.apply(this, arguments);
 }
 
-},{"../../services/api.js":20}],56:[function(require,module,exports){
+},{"../../services/api.js":20}],57:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21732,7 +21935,7 @@ function startCooldownTimer(arena) {
   }, 1000);
 }
 
-},{"../../services/api.js":20,"./OpponentList.js":60}],57:[function(require,module,exports){
+},{"../../services/api.js":20,"./OpponentList.js":61}],58:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21787,7 +21990,7 @@ function animateBattleResult(won) {
   });
 }
 
-},{}],58:[function(require,module,exports){
+},{}],59:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22080,7 +22283,7 @@ function showGuardianDetails(g) {
   });
 }
 
-},{"../../services/api.js":20}],59:[function(require,module,exports){
+},{"../../services/api.js":20}],60:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22149,7 +22352,7 @@ function _loadLeaderboard() {
   return _loadLeaderboard.apply(this, arguments);
 }
 
-},{"../../services/api.js":20}],60:[function(require,module,exports){
+},{"../../services/api.js":20}],61:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22233,7 +22436,7 @@ function renderOpponents(opponents, selectedGuardianIds, guardians, arena) {
   });
 }
 
-},{"../../services/api.js":20}],61:[function(require,module,exports){
+},{"../../services/api.js":20}],62:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22393,7 +22596,7 @@ var ResourceDisplay = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = ResourceDisplay;
 
-},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":67,"../../utils/Formatters.js":68}],62:[function(require,module,exports){
+},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":68,"../../utils/Formatters.js":69}],63:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22683,7 +22886,7 @@ var StructureCard = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = StructureCard;
 
-},{"../../core/StateManager.js":8,"../../systems/StructureSystem.js":32,"../../utils/EventBus.js":67,"../../utils/Formatters.js":68}],63:[function(require,module,exports){
+},{"../../core/StateManager.js":8,"../../systems/StructureSystem.js":32,"../../utils/EventBus.js":68,"../../utils/Formatters.js":69}],64:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22840,7 +23043,7 @@ window.cancelQueuedUpgrade = function (upgradeKey) {
 };
 var _default = exports["default"] = UpgradeQueueDisplay;
 
-},{"../../systems/UpgradeQueueSystem.js":34,"../../systems/UpgradeSystem.js":35,"../../utils/EventBus.js":67,"../../utils/Formatters.js":68}],64:[function(require,module,exports){
+},{"../../systems/UpgradeQueueSystem.js":34,"../../systems/UpgradeSystem.js":35,"../../utils/EventBus.js":68,"../../utils/Formatters.js":69}],65:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -23261,7 +23464,7 @@ var DailySpinGame = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new DailySpinGame();
 
-},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":67,"../../utils/Logger.js":69}],65:[function(require,module,exports){
+},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":68,"../../utils/Logger.js":70}],66:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -23596,7 +23799,7 @@ var Game2048 = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new Game2048();
 
-},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":67,"../../utils/Logger.js":69}],66:[function(require,module,exports){
+},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":68,"../../utils/Logger.js":70}],67:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24412,7 +24615,7 @@ var Match3Game = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = Match3Game;
 
-},{"../../utils/EventBus.js":67,"../../utils/Logger.js":69}],67:[function(require,module,exports){
+},{"../../utils/EventBus.js":68,"../../utils/Logger.js":70}],68:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24576,7 +24779,7 @@ var EventBus = /*#__PURE__*/function () {
 var eventBus = new EventBus();
 var _default = exports["default"] = eventBus;
 
-},{"../config.js":3}],68:[function(require,module,exports){
+},{"../config.js":3}],69:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24764,7 +24967,7 @@ var Formatters = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = Formatters;
 
-},{}],69:[function(require,module,exports){
+},{}],70:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24947,7 +25150,7 @@ var Logger = /*#__PURE__*/function () {
 var logger = new Logger();
 var _default = exports["default"] = logger;
 
-},{"../config.js":3}],70:[function(require,module,exports){
+},{"../config.js":3}],71:[function(require,module,exports){
 
 /**
  * Expose `Emitter`.
@@ -25125,7 +25328,7 @@ Emitter.prototype.hasListeners = function(event){
   return !! this.listeners(event).length;
 };
 
-},{}],71:[function(require,module,exports){
+},{}],72:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.hasCORS = void 0;
@@ -25141,7 +25344,7 @@ catch (err) {
 }
 exports.hasCORS = value;
 
-},{}],72:[function(require,module,exports){
+},{}],73:[function(require,module,exports){
 "use strict";
 // imported from https://github.com/galkn/querystring
 /**
@@ -25181,7 +25384,7 @@ function decode(qs) {
     return qry;
 }
 
-},{}],73:[function(require,module,exports){
+},{}],74:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.parse = parse;
@@ -25250,7 +25453,7 @@ function queryKey(uri, query) {
     return data;
 }
 
-},{}],74:[function(require,module,exports){
+},{}],75:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.defaultBinaryType = exports.globalThisShim = exports.nextTick = void 0;
@@ -25278,7 +25481,7 @@ exports.globalThisShim = (() => {
 exports.defaultBinaryType = "arraybuffer";
 function createCookieJar() { }
 
-},{}],75:[function(require,module,exports){
+},{}],76:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebTransport = exports.WebSocket = exports.NodeWebSocket = exports.XHR = exports.NodeXHR = exports.Fetch = exports.nextTick = exports.parse = exports.installTimerFunctions = exports.transports = exports.TransportError = exports.Transport = exports.protocol = exports.SocketWithUpgrade = exports.SocketWithoutUpgrade = exports.Socket = void 0;
@@ -25312,7 +25515,7 @@ Object.defineProperty(exports, "WebSocket", { enumerable: true, get: function ()
 var webtransport_js_1 = require("./transports/webtransport.js");
 Object.defineProperty(exports, "WebTransport", { enumerable: true, get: function () { return webtransport_js_1.WT; } });
 
-},{"./contrib/parseuri.js":73,"./globals.node.js":74,"./socket.js":76,"./transport.js":77,"./transports/index.js":78,"./transports/polling-fetch.js":79,"./transports/polling-xhr.js":80,"./transports/polling-xhr.node.js":80,"./transports/websocket.js":82,"./transports/websocket.node.js":82,"./transports/webtransport.js":83,"./util.js":84}],76:[function(require,module,exports){
+},{"./contrib/parseuri.js":74,"./globals.node.js":75,"./socket.js":77,"./transport.js":78,"./transports/index.js":79,"./transports/polling-fetch.js":80,"./transports/polling-xhr.js":81,"./transports/polling-xhr.node.js":81,"./transports/websocket.js":83,"./transports/websocket.node.js":83,"./transports/webtransport.js":84,"./util.js":85}],77:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26080,7 +26283,7 @@ class Socket extends SocketWithUpgrade {
 }
 exports.Socket = Socket;
 
-},{"./contrib/parseqs.js":72,"./contrib/parseuri.js":73,"./globals.node.js":74,"./transports/index.js":78,"./util.js":84,"@socket.io/component-emitter":70,"debug":85,"engine.io-parser":92}],77:[function(require,module,exports){
+},{"./contrib/parseqs.js":73,"./contrib/parseuri.js":74,"./globals.node.js":75,"./transports/index.js":79,"./util.js":85,"@socket.io/component-emitter":71,"debug":86,"engine.io-parser":93}],78:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26235,7 +26438,7 @@ class Transport extends component_emitter_1.Emitter {
 }
 exports.Transport = Transport;
 
-},{"./contrib/parseqs.js":72,"./util.js":84,"@socket.io/component-emitter":70,"debug":85,"engine.io-parser":92}],78:[function(require,module,exports){
+},{"./contrib/parseqs.js":73,"./util.js":85,"@socket.io/component-emitter":71,"debug":86,"engine.io-parser":93}],79:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.transports = void 0;
@@ -26248,7 +26451,7 @@ exports.transports = {
     polling: polling_xhr_node_js_1.XHR,
 };
 
-},{"./polling-xhr.node.js":80,"./websocket.node.js":82,"./webtransport.js":83}],79:[function(require,module,exports){
+},{"./polling-xhr.node.js":81,"./websocket.node.js":83,"./webtransport.js":84}],80:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Fetch = void 0;
@@ -26310,7 +26513,7 @@ class Fetch extends polling_js_1.Polling {
 }
 exports.Fetch = Fetch;
 
-},{"./polling.js":81}],80:[function(require,module,exports){
+},{"./polling.js":82}],81:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26597,7 +26800,7 @@ function newRequest(opts) {
     }
 }
 
-},{"../contrib/has-cors.js":71,"../globals.node.js":74,"../util.js":84,"./polling.js":81,"@socket.io/component-emitter":70,"debug":85}],81:[function(require,module,exports){
+},{"../contrib/has-cors.js":72,"../globals.node.js":75,"../util.js":85,"./polling.js":82,"@socket.io/component-emitter":71,"debug":86}],82:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26764,7 +26967,7 @@ class Polling extends transport_js_1.Transport {
 }
 exports.Polling = Polling;
 
-},{"../transport.js":77,"../util.js":84,"debug":85,"engine.io-parser":92}],82:[function(require,module,exports){
+},{"../transport.js":78,"../util.js":85,"debug":86,"engine.io-parser":93}],83:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26902,7 +27105,7 @@ class WS extends BaseWS {
 }
 exports.WS = WS;
 
-},{"../globals.node.js":74,"../transport.js":77,"../util.js":84,"debug":85,"engine.io-parser":92}],83:[function(require,module,exports){
+},{"../globals.node.js":75,"../transport.js":78,"../util.js":85,"debug":86,"engine.io-parser":93}],84:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26998,7 +27201,7 @@ class WT extends transport_js_1.Transport {
 }
 exports.WT = WT;
 
-},{"../globals.node.js":74,"../transport.js":77,"debug":85,"engine.io-parser":92}],84:[function(require,module,exports){
+},{"../globals.node.js":75,"../transport.js":78,"debug":86,"engine.io-parser":93}],85:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.pick = pick;
@@ -27065,7 +27268,7 @@ function randomString() {
         Math.random().toString(36).substring(2, 5));
 }
 
-},{"./globals.node.js":74}],85:[function(require,module,exports){
+},{"./globals.node.js":75}],86:[function(require,module,exports){
 (function (process){(function (){
 /* eslint-env browser */
 
@@ -27341,7 +27544,7 @@ formatters.j = function (v) {
 };
 
 }).call(this)}).call(this,require('_process'))
-},{"./common":86,"_process":93}],86:[function(require,module,exports){
+},{"./common":87,"_process":94}],87:[function(require,module,exports){
 
 /**
  * This is the common logic for both the Node.js and web browser
@@ -27635,7 +27838,7 @@ function setup(env) {
 
 module.exports = setup;
 
-},{"ms":87}],87:[function(require,module,exports){
+},{"ms":88}],88:[function(require,module,exports){
 /**
  * Helpers.
  */
@@ -27799,7 +28002,7 @@ function plural(ms, msAbs, n, name) {
   return Math.round(ms / n) + ' ' + name + (isPlural ? 's' : '');
 }
 
-},{}],88:[function(require,module,exports){
+},{}],89:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ERROR_PACKET = exports.PACKET_TYPES_REVERSE = exports.PACKET_TYPES = void 0;
@@ -27820,7 +28023,7 @@ Object.keys(PACKET_TYPES).forEach((key) => {
 const ERROR_PACKET = { type: "error", data: "parser error" };
 exports.ERROR_PACKET = ERROR_PACKET;
 
-},{}],89:[function(require,module,exports){
+},{}],90:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decode = exports.encode = void 0;
@@ -27870,7 +28073,7 @@ const decode = (base64) => {
 };
 exports.decode = decode;
 
-},{}],90:[function(require,module,exports){
+},{}],91:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decodePacket = void 0;
@@ -27938,7 +28141,7 @@ const mapBinary = (data, binaryType) => {
     }
 };
 
-},{"./commons.js":88,"./contrib/base64-arraybuffer.js":89}],91:[function(require,module,exports){
+},{"./commons.js":89,"./contrib/base64-arraybuffer.js":90}],92:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.encodePacket = void 0;
@@ -28012,7 +28215,7 @@ function encodePacketToBinary(packet, callback) {
     });
 }
 
-},{"./commons.js":88}],92:[function(require,module,exports){
+},{"./commons.js":89}],93:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decodePayload = exports.decodePacket = exports.encodePayload = exports.encodePacket = exports.protocol = void 0;
@@ -28178,7 +28381,7 @@ function createPacketDecoderStream(maxPayload, binaryType) {
 }
 exports.protocol = 4;
 
-},{"./commons.js":88,"./decodePacket.js":90,"./encodePacket.js":91}],93:[function(require,module,exports){
+},{"./commons.js":89,"./decodePacket.js":91,"./encodePacket.js":92}],94:[function(require,module,exports){
 // shim for using process in browser
 var process = module.exports = {};
 
@@ -28364,7 +28567,7 @@ process.chdir = function (dir) {
 };
 process.umask = function() { return 0; };
 
-},{}],94:[function(require,module,exports){
+},{}],95:[function(require,module,exports){
 "use strict";
 /**
  * Initialize backoff timer with `opts`.
@@ -28435,7 +28638,7 @@ Backoff.prototype.setJitter = function (jitter) {
     this.jitter = jitter;
 };
 
-},{}],95:[function(require,module,exports){
+},{}],96:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -28513,7 +28716,7 @@ Object.defineProperty(exports, "WebTransport", { enumerable: true, get: function
 
 module.exports = lookup;
 
-},{"./manager.js":96,"./socket.js":98,"./url.js":99,"debug":100,"engine.io-client":75,"socket.io-parser":104}],96:[function(require,module,exports){
+},{"./manager.js":97,"./socket.js":99,"./url.js":100,"debug":101,"engine.io-client":76,"socket.io-parser":105}],97:[function(require,module,exports){
 "use strict";
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
@@ -28931,7 +29134,7 @@ class Manager extends component_emitter_1.Emitter {
 }
 exports.Manager = Manager;
 
-},{"./contrib/backo2.js":94,"./on.js":97,"./socket.js":98,"@socket.io/component-emitter":70,"debug":100,"engine.io-client":75,"socket.io-parser":104}],97:[function(require,module,exports){
+},{"./contrib/backo2.js":95,"./on.js":98,"./socket.js":99,"@socket.io/component-emitter":71,"debug":101,"engine.io-client":76,"socket.io-parser":105}],98:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.on = on;
@@ -28942,7 +29145,7 @@ function on(obj, ev, fn) {
     };
 }
 
-},{}],98:[function(require,module,exports){
+},{}],99:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -29853,7 +30056,7 @@ class Socket extends component_emitter_1.Emitter {
 }
 exports.Socket = Socket;
 
-},{"./on.js":97,"@socket.io/component-emitter":70,"debug":100,"socket.io-parser":104}],99:[function(require,module,exports){
+},{"./on.js":98,"@socket.io/component-emitter":71,"debug":101,"socket.io-parser":105}],100:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -29924,13 +30127,13 @@ function url(uri, path = "", loc) {
     return obj;
 }
 
-},{"debug":100,"engine.io-client":75}],100:[function(require,module,exports){
-arguments[4][85][0].apply(exports,arguments)
-},{"./common":101,"_process":93,"dup":85}],101:[function(require,module,exports){
+},{"debug":101,"engine.io-client":76}],101:[function(require,module,exports){
 arguments[4][86][0].apply(exports,arguments)
-},{"dup":86,"ms":102}],102:[function(require,module,exports){
+},{"./common":102,"_process":94,"dup":86}],102:[function(require,module,exports){
 arguments[4][87][0].apply(exports,arguments)
-},{"dup":87}],103:[function(require,module,exports){
+},{"dup":87,"ms":103}],103:[function(require,module,exports){
+arguments[4][88][0].apply(exports,arguments)
+},{"dup":88}],104:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deconstructPacket = deconstructPacket;
@@ -30022,7 +30225,7 @@ function _reconstructPacket(data, buffers) {
     return data;
 }
 
-},{"./is-binary.js":105}],104:[function(require,module,exports){
+},{"./is-binary.js":106}],105:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -30390,7 +30593,7 @@ function isPacketValid(packet) {
         isDataValid(packet.type, packet.data));
 }
 
-},{"./binary.js":103,"./is-binary.js":105,"@socket.io/component-emitter":70,"debug":106}],105:[function(require,module,exports){
+},{"./binary.js":104,"./is-binary.js":106,"@socket.io/component-emitter":71,"debug":107}],106:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isBinary = isBinary;
@@ -30446,10 +30649,10 @@ function hasBinary(obj, toJSON) {
     return false;
 }
 
-},{}],106:[function(require,module,exports){
-arguments[4][85][0].apply(exports,arguments)
-},{"./common":107,"_process":93,"dup":85}],107:[function(require,module,exports){
+},{}],107:[function(require,module,exports){
 arguments[4][86][0].apply(exports,arguments)
-},{"dup":86,"ms":108}],108:[function(require,module,exports){
+},{"./common":108,"_process":94,"dup":86}],108:[function(require,module,exports){
 arguments[4][87][0].apply(exports,arguments)
-},{"dup":87}]},{},[19]);
+},{"dup":87,"ms":109}],109:[function(require,module,exports){
+arguments[4][88][0].apply(exports,arguments)
+},{"dup":88}]},{},[19]);

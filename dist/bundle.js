@@ -14208,14 +14208,14 @@ var ShopSystem = /*#__PURE__*/function () {
       }
       var state = _StateManager["default"].getState();
 
-      // Check daily limit
+      // Reset the daily counters on a new day, then read the fresh state
       var today = new Date().toDateString();
       var lastReset = new Date(state.shop.lastAdReset).toDateString();
       if (today !== lastReset) {
-        // Reset daily counter
         _StateManager["default"].dispatch({
           type: 'RESET_AD_COUNTER'
         });
+        state = _StateManager["default"].getState();
       }
       if (state.shop.adsWatchedToday >= this.maxAdsPerDay) {
         _Logger["default"].warn('ShopSystem', 'Daily ad limit reached');

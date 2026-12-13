@@ -373,17 +373,17 @@ completeSpinPurchase(packageId) {
       return false;
     }
     
-    const state = stateManager.getState();
+    let state = stateManager.getState();
     
-    // Check daily limit
+    // Reset the daily counters on a new day, then read the fresh state
     const today = new Date().toDateString();
     const lastReset = new Date(state.shop.lastAdReset).toDateString();
     
     if (today !== lastReset) {
-      // Reset daily counter
       stateManager.dispatch({
         type: 'RESET_AD_COUNTER'
       });
+      state = stateManager.getState();
     }
     
     if (state.shop.adsWatchedToday >= this.maxAdsPerDay) {

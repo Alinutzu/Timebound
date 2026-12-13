@@ -8544,7 +8544,7 @@ function initUI() {
  * Bind global events
  */
 function bindGlobalEvents() {
-  var _document$getElementB, _document$getElementB2, _document$getElementB3, _document$getElementB4, _document$getElementB5;
+  var _document$getElementB, _document$getElementB2, _document$getElementB3, _document$getElementB4, _document$getElementB5, _document$getElementB6, _document$getElementB7, _document$getElementB8;
   // Settings button
   (_document$getElementB = document.getElementById('settings-btn')) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener('click', function () {
     _EventBus["default"].emit('modal:show', {
@@ -8558,8 +8558,8 @@ function bindGlobalEvents() {
     showNotification('Game saved!', 'success');
   });
 
-  // Ascension button
-  (_document$getElementB3 = document.getElementById('ascension-btn')) === null || _document$getElementB3 === void 0 || _document$getElementB3.addEventListener('click', function () {
+  // Action buttons live in the desktop footer and in the mobile "More" menu.
+  var openAscension = function openAscension() {
     var ascensionSystem = _Game["default"].getSystem('ascension');
     var canAscend = ascensionSystem.canAscend();
     if (canAscend.can) {
@@ -8569,21 +8569,29 @@ function bindGlobalEvents() {
     } else {
       showNotification("Need ".concat(_Formatters["default"].formatNumber(canAscend.remaining), " more energy"), 'warning');
     }
-  });
-
-  // Automation button
-  (_document$getElementB4 = document.getElementById('automation-btn')) === null || _document$getElementB4 === void 0 || _document$getElementB4.addEventListener('click', function () {
+  };
+  var openAutomation = function openAutomation() {
     _EventBus["default"].emit('modal:show', {
       modalId: 'automation-modal'
     });
-  });
-
-  // Daily reward button
-  (_document$getElementB5 = document.getElementById('daily-reward-btn')) === null || _document$getElementB5 === void 0 || _document$getElementB5.addEventListener('click', function () {
+  };
+  var openDailyReward = function openDailyReward() {
     _EventBus["default"].emit('modal:show', {
       modalId: 'daily-reward-modal'
     });
-  });
+  };
+
+  // Ascension button
+  (_document$getElementB3 = document.getElementById('ascension-btn')) === null || _document$getElementB3 === void 0 || _document$getElementB3.addEventListener('click', openAscension);
+  (_document$getElementB4 = document.getElementById('more-ascension-btn')) === null || _document$getElementB4 === void 0 || _document$getElementB4.addEventListener('click', openAscension);
+
+  // Automation button
+  (_document$getElementB5 = document.getElementById('automation-btn')) === null || _document$getElementB5 === void 0 || _document$getElementB5.addEventListener('click', openAutomation);
+  (_document$getElementB6 = document.getElementById('more-automation-btn')) === null || _document$getElementB6 === void 0 || _document$getElementB6.addEventListener('click', openAutomation);
+
+  // Daily reward button
+  (_document$getElementB7 = document.getElementById('daily-reward-btn')) === null || _document$getElementB7 === void 0 || _document$getElementB7.addEventListener('click', openDailyReward);
+  (_document$getElementB8 = document.getElementById('more-daily-reward-btn')) === null || _document$getElementB8 === void 0 || _document$getElementB8.addEventListener('click', openDailyReward);
   document.querySelectorAll('.tab-btn, .bottom-nav-btn, .more-menu-item').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var tabName = btn.dataset.tab;
@@ -8606,9 +8614,9 @@ function bindGlobalEvents() {
  * Bind settings modal events
  */
 function bindSettingsModal() {
-  var _document$getElementB6, _document$getElementB7, _document$getElementB8, _document$getElementB9, _document$getElementB0, _document$getElementB1, _document$getElementB10;
+  var _document$getElementB9, _document$getElementB0, _document$getElementB1, _document$getElementB10, _document$getElementB11, _document$getElementB12, _document$getElementB13;
   // Theme change
-  (_document$getElementB6 = document.getElementById('theme-select')) === null || _document$getElementB6 === void 0 || _document$getElementB6.addEventListener('change', function (e) {
+  (_document$getElementB9 = document.getElementById('theme-select')) === null || _document$getElementB9 === void 0 || _document$getElementB9.addEventListener('change', function (e) {
     var theme = e.target.value;
     document.body.className = theme === 'light' ? 'light-theme' : 'dark-theme';
     _StateManager["default"].dispatch({
@@ -8621,7 +8629,7 @@ function bindSettingsModal() {
   });
 
   // Sound toggle
-  (_document$getElementB7 = document.getElementById('sound-enabled')) === null || _document$getElementB7 === void 0 || _document$getElementB7.addEventListener('change', function (e) {
+  (_document$getElementB0 = document.getElementById('sound-enabled')) === null || _document$getElementB0 === void 0 || _document$getElementB0.addEventListener('change', function (e) {
     _StateManager["default"].dispatch({
       type: 'UPDATE_SETTING',
       payload: {
@@ -8632,7 +8640,7 @@ function bindSettingsModal() {
   });
 
   // Music toggle
-  (_document$getElementB8 = document.getElementById('music-enabled')) === null || _document$getElementB8 === void 0 || _document$getElementB8.addEventListener('change', function (e) {
+  (_document$getElementB1 = document.getElementById('music-enabled')) === null || _document$getElementB1 === void 0 || _document$getElementB1.addEventListener('change', function (e) {
     _StateManager["default"].dispatch({
       type: 'UPDATE_SETTING',
       payload: {
@@ -8643,16 +8651,16 @@ function bindSettingsModal() {
   });
 
   // Export save
-  (_document$getElementB9 = document.getElementById('export-save-btn')) === null || _document$getElementB9 === void 0 || _document$getElementB9.addEventListener('click', function () {
+  (_document$getElementB10 = document.getElementById('export-save-btn')) === null || _document$getElementB10 === void 0 || _document$getElementB10.addEventListener('click', function () {
     _Game["default"].exportSave();
     showNotification('Save exported!', 'success');
   });
 
   // Import save
-  (_document$getElementB0 = document.getElementById('import-save-btn')) === null || _document$getElementB0 === void 0 || _document$getElementB0.addEventListener('click', function () {
+  (_document$getElementB11 = document.getElementById('import-save-btn')) === null || _document$getElementB11 === void 0 || _document$getElementB11.addEventListener('click', function () {
     document.getElementById('import-save-input').click();
   });
-  (_document$getElementB1 = document.getElementById('import-save-input')) === null || _document$getElementB1 === void 0 || _document$getElementB1.addEventListener('change', /*#__PURE__*/function () {
+  (_document$getElementB12 = document.getElementById('import-save-input')) === null || _document$getElementB12 === void 0 || _document$getElementB12.addEventListener('change', /*#__PURE__*/function () {
     var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(e) {
       var file, success;
       return _regenerator().w(function (_context) {
@@ -8686,7 +8694,7 @@ function bindSettingsModal() {
   }());
 
   // Reset game
-  (_document$getElementB10 = document.getElementById('reset-game-btn')) === null || _document$getElementB10 === void 0 || _document$getElementB10.addEventListener('click', function () {
+  (_document$getElementB13 = document.getElementById('reset-game-btn')) === null || _document$getElementB13 === void 0 || _document$getElementB13.addEventListener('click', function () {
     _ConfirmModal["default"].show({
       title: 'Reset Game',
       message: 'Are you ABSOLUTELY SURE? This will delete ALL progress forever!',
@@ -18892,7 +18900,8 @@ var GuardiansUI = /*#__PURE__*/function () {
       var x10Btn = document.createElement('button');
       x10Btn.id = 'summon-x10-btn';
       x10Btn.className = 'btn btn-secondary btn-large summon-x10-btn';
-      x10Btn.textContent = 'Summon x10 (💰5,000)';
+      var bulkCost = (_GuardianSystem["default"].summonCost * 10).toLocaleString('en-US');
+      x10Btn.textContent = "Summon x10 (\uD83D\uDCB0".concat(bulkCost, ")");
       x10Btn.addEventListener('click', function () {
         return _this.summonBulk();
       });
@@ -21039,7 +21048,10 @@ var TabManager = /*#__PURE__*/function () {
       // More menu items
       this.moreMenuItems.forEach(function (item) {
         item.addEventListener('click', function () {
-          _this.switchTab(item.dataset.tab);
+          // Items without data-tab are actions (e.g. Daily Reward), not tabs
+          if (item.dataset.tab) {
+            _this.switchTab(item.dataset.tab);
+          }
           _this.closeMoreMenu();
         });
       });

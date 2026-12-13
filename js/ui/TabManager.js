@@ -44,7 +44,10 @@ class TabManager {
     // More menu items
     this.moreMenuItems.forEach(item => {
       item.addEventListener('click', () => {
-        this.switchTab(item.dataset.tab);
+        // Items without data-tab are actions (e.g. Daily Reward), not tabs
+        if (item.dataset.tab) {
+          this.switchTab(item.dataset.tab);
+        }
         this.closeMoreMenu();
       });
     });

@@ -224,27 +224,37 @@ function bindGlobalEvents() {
         showNotification('Game saved!', 'success');
     });
     
-    // Ascension button
-    document.getElementById('ascension-btn')?.addEventListener('click', () => {
+    // Action buttons live in the desktop footer and in the mobile "More" menu.
+    const openAscension = () => {
         const ascensionSystem = game.getSystem('ascension');
         const canAscend = ascensionSystem.canAscend();
-        
+
         if (canAscend.can) {
             eventBus.emit('modal:show', { modalId: 'ascension-modal' });
         } else {
             showNotification(`Need ${Formatters.formatNumber(canAscend.remaining)} more energy`, 'warning');
         }
-    });
-    
-    // Automation button
-    document.getElementById('automation-btn')?.addEventListener('click', () => {
+    };
+
+    const openAutomation = () => {
         eventBus.emit('modal:show', { modalId: 'automation-modal' });
-    });
-    
-    // Daily reward button
-    document.getElementById('daily-reward-btn')?.addEventListener('click', () => {
+    };
+
+    const openDailyReward = () => {
         eventBus.emit('modal:show', { modalId: 'daily-reward-modal' });
-    });
+    };
+
+    // Ascension button
+    document.getElementById('ascension-btn')?.addEventListener('click', openAscension);
+    document.getElementById('more-ascension-btn')?.addEventListener('click', openAscension);
+
+    // Automation button
+    document.getElementById('automation-btn')?.addEventListener('click', openAutomation);
+    document.getElementById('more-automation-btn')?.addEventListener('click', openAutomation);
+
+    // Daily reward button
+    document.getElementById('daily-reward-btn')?.addEventListener('click', openDailyReward);
+    document.getElementById('more-daily-reward-btn')?.addEventListener('click', openDailyReward);
     
     document.querySelectorAll('.tab-btn, .bottom-nav-btn, .more-menu-item').forEach(btn => {
      btn.addEventListener('click', () => {

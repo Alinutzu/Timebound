@@ -32,7 +32,8 @@ class GuardiansUI {
       const x10Btn = document.createElement('button');
       x10Btn.id = 'summon-x10-btn';
       x10Btn.className = 'btn btn-secondary btn-large summon-x10-btn';
-      x10Btn.textContent = 'Summon x10 (💰5,000)';
+      const bulkCost = (guardianSystem.summonCost * 10).toLocaleString('en-US');
+      x10Btn.textContent = `Summon x10 (💰${bulkCost})`;
       x10Btn.addEventListener('click', () => this.summonBulk());
       summonBtn.parentNode.insertBefore(x10Btn, summonBtn.nextSibling);
     }

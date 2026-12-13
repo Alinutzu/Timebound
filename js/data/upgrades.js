@@ -175,14 +175,13 @@ const UPGRADES = {
     costResource: 'energy',
     
     effect: (level) => {
-      // Plecăm de la un cap decent și scalăm sănătos
-      // Level 0 (implicit) înseamnă cap de bază din CONFIG; aici dăm valoarea când ai 1 level
-      // Din sistemul tău: SET_CAP setează efectul direct ca nou cap
-      return 25000 * Math.pow(1.6, level);
+      // Level 0 is the base cap from CONFIG (50,000). Level 1 must be HIGHER,
+      // otherwise buying the upgrade would shrink the cap.
+      return Math.floor(75000 * Math.pow(1.5, level - 1));
     },
     
     getDescription: (level) => {
-      const cap = Math.floor(25000 * Math.pow(1.6, level));
+      const cap = Math.floor(75000 * Math.pow(1.5, level - 1));
       return `Energy cap: ${cap.toLocaleString()}`;
     },
     
@@ -205,11 +204,12 @@ const UPGRADES = {
     costResource: 'mana',
     
     effect: (level) => {
-      return 500 * Math.pow(1.6, level);
+      // Base mana cap is 1,000; level 1 doubles it.
+      return Math.floor(2000 * Math.pow(1.5, level - 1));
     },
     
     getDescription: (level) => {
-      const cap = Math.floor(500 * Math.pow(1.6, level));
+      const cap = Math.floor(2000 * Math.pow(1.5, level - 1));
       return `Mana cap: ${cap.toLocaleString()}`;
     },
     

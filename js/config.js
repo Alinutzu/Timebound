@@ -58,7 +58,7 @@ const CONFIG = {
     ASCENSION_CAPACITY_BONUS: 0.35,   // +35% per level
     
     // Guardians
-    GUARDIAN_SUMMON_COST: 500, // gems
+    GUARDIAN_SUMMON_COST: 50, // gems (aliniat cu server SUMMON_COST)
     GUARDIAN_RARITIES: {
       common: { weight: 50, bonusRange: [3, 8] },
       uncommon: { weight: 30, bonusRange: [8, 15] },

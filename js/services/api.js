@@ -113,5 +113,18 @@ export default {
 
   loadCloud() {
     return request('GET', '/save');
+  },
+
+  // Payments
+  paymentStatus() {
+    return request('GET', '/payment/status');
+  },
+
+  createCheckout(packageId) {
+    return request('POST', '/payment/checkout', { packageId });
+  },
+
+  verifyPayment(sessionId) {
+    return request('GET', `/payment/verify?session_id=${encodeURIComponent(sessionId)}`);
   }
 };

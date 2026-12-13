@@ -1,11 +1,11 @@
 /**
- * ResourceManager - Manages timeouts, intervals, and listeners
+ * LifecycleManager - Manages timeouts, intervals, and listeners
  * Prevents memory leaks by tracking and cleaning up resources
  */
 
 import logger from '../utils/Logger.js';
 
-class ResourceManager {
+class LifecycleManager {
   constructor() {
     this.timeouts = new Set();
     this.intervals = new Set();
@@ -15,7 +15,7 @@ class ResourceManager {
     // Cleanup on page unload
     window.addEventListener('beforeunload', () => this.cleanup());
     
-    logger.info('ResourceManager', 'Initialized');
+    logger.info('LifecycleManager', 'Initialized');
   }
   
   /**
@@ -26,7 +26,7 @@ class ResourceManager {
       try {
         callback();
       } catch (error) {
-        logger.error('ResourceManager', `Error in timeout ${debugLabel}:`, error);
+        logger.error('LifecycleManager', `Error in timeout ${debugLabel}:`, error);
       }
       this.timeouts.delete(timeoutId);
     }, delay);
@@ -34,7 +34,7 @@ class ResourceManager {
     this.timeouts.add(timeoutId);
     
     if (debugLabel) {
-      logger.debug('ResourceManager', `Timeout created: ${debugLabel}`);
+      logger.debug('LifecycleManager', `Timeout created: ${debugLabel}`);
     }
     
     return timeoutId;
@@ -48,14 +48,14 @@ class ResourceManager {
       try {
         callback();
       } catch (error) {
-        logger.error('ResourceManager', `Error in interval ${debugLabel}:`, error);
+        logger.error('LifecycleManager', `Error in interval ${debugLabel}:`, error);
       }
     }, interval);
     
     this.intervals.add(intervalId);
     
     if (debugLabel) {
-      logger.debug('ResourceManager', `Interval created: ${debugLabel}`);
+      logger.debug('LifecycleManager', `Interval created: ${debugLabel}`);
     }
     
     return intervalId;
@@ -69,7 +69,7 @@ class ResourceManager {
       try {
         callback();
       } catch (error) {
-        logger.error('ResourceManager', `Error in animation ${debugLabel}:`, error);
+        logger.error('LifecycleManager', `Error in animation ${debugLabel}:`, error);
       }
       this.animations.delete(frameId);
     });
@@ -115,7 +115,7 @@ class ResourceManager {
       options
     });
     
-    logger.debug('ResourceManager', `Listener added: ${event} on ${element.tagName}`);
+    logger.debug('LifecycleManager', `Listener added: ${event} on ${element.tagName}`);
   }
   
   /**
@@ -137,31 +137,31 @@ class ResourceManager {
    * Cleanup all resources
    */
   cleanup() {
-    logger.info('ResourceManager', 'Cleaning up all resources...');
+    logger.info('LifecycleManager', 'Cleaning up all resources...');
     
     // Clear timeouts
     this.timeouts.forEach(id => clearTimeout(id));
     this.timeouts.clear();
-    logger.debug('ResourceManager', 'Timeouts cleared');
+    logger.debug('LifecycleManager', 'Timeouts cleared');
     
     // Clear intervals
     this.intervals.forEach(id => clearInterval(id));
     this.intervals.clear();
-    logger.debug('ResourceManager', 'Intervals cleared');
+    logger.debug('LifecycleManager', 'Intervals cleared');
     
     // Clear animations
     this.animations.forEach(id => cancelAnimationFrame(id));
     this.animations.clear();
-    logger.debug('ResourceManager', 'Animations cleared');
+    logger.debug('LifecycleManager', 'Animations cleared');
     
     // Remove listeners
     this.listeners.forEach(({ element, event, handler, options }) => {
       element.removeEventListener(event, handler, options);
     });
     this.listeners = [];
-    logger.debug('ResourceManager', 'Listeners removed');
+    logger.debug('LifecycleManager', 'Listeners removed');
     
-    logger.info('ResourceManager', 'Cleanup complete!');
+    logger.info('LifecycleManager', 'Cleanup complete!');
   }
   
   /**
@@ -181,14 +181,14 @@ class ResourceManager {
    */
   debug() {
     const stats = this.getStats();
-    console.log('[ResourceManager] Active resources:', stats);
-    console.log('[ResourceManager] Timeouts:', Array.from(this.timeouts));
-    console.log('[ResourceManager] Intervals:', Array.from(this.intervals));
-    console.log('[ResourceManager] Listeners:', this.listeners);
+    console.log('[LifecycleManager] Active resources:', stats);
+    console.log('[LifecycleManager] Timeouts:', Array.from(this.timeouts));
+    console.log('[LifecycleManager] Intervals:', Array.from(this.intervals));
+    console.log('[LifecycleManager] Listeners:', this.listeners);
   }
 }
 
 // Singleton
-const resourceManager = new ResourceManager();
+const lifecycleManager = new LifecycleManager();
 
-export default resourceManager;
+export default lifecycleManager;

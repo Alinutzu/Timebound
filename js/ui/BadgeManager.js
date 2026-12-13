@@ -82,7 +82,7 @@ class BadgeManager {
   }
   
   updateGuardiansBadge() {
-    const canSummon = resourceApi.canAfford('gems', 100);
+    const canSummon = resourceApi.canAfford('gems', 50);
     
     // Show "!" if can summon guardian
     if (canSummon) {

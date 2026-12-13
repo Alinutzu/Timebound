@@ -4,11 +4,15 @@
   "scripts": {
     "build": "browserify -t [ babelify --presets [ @babel/preset-env ] ] js/main.js -o dist/bundle.js",
     "watch": "watchify -t [ babelify --presets [ @babel/preset-env ] ] js/main.js -o dist/bundle.js -v",
-    "serve": "serve ."
+    "serve": "serve .",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:balance": "playwright test --config=playwright.balance.config.js"
   },
   "devDependencies": {
     "@babel/core": "^7.22.0",
     "@babel/preset-env": "^7.22.4",
+    "@playwright/test": "^1.66.0",
     "babelify": "^10.0.0",
     "browserify": "^17.0.0",
     "serve": "^14.2.0",

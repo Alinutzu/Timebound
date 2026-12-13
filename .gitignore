@@ -9,7 +9,8 @@ server/.jwt-secret
 server/admin-audit.log
 vizual/
 
-# Internal reports
+# Internal reports / plans (local only)
+PLAN.md
 js/COMPREHENSIVE_REPORT.md
 REALM_MODULE.md
 UPGRADES_MODULE.md
@@ -20,3 +21,9 @@ REFACTOR_LOG.md
 THREAD_CONTEXT.md
 tests/
 server/*.bak
+AUDIT_PHASE_A.md
+
+# Playwright artifacts
+test-results/
+playwright-report/
+.playwright/

@@ -5,7 +5,7 @@
 import stateManager from '../core/StateManager.js';
 import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
-import resourceManager from '../core/ResourceManager.js';
+import lifecycleManager from '../core/LifecycleManager.js';
 import structureSystem from './StructureSystem.js';
 import questSystem from './QuestSystem.js';
 import upgradeSystem from './UpgradeSystem.js';
@@ -110,7 +110,7 @@ class AutomationSystem {
    * Start automation loop
    */
   startAutomationLoop() {
-    this.automationInterval = resourceManager.setInterval(() => {
+    this.automationInterval = lifecycleManager.setInterval(() => {
       this.tick();
     }, 5000, 'AutomationLoop'); // Every 5 seconds
   }

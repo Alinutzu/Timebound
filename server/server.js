@@ -14,9 +14,12 @@ const battleRoutes = require('./routes/battles');
 const leaderboardRoutes = require('./routes/leaderboard');
 const saveRoutes = require('./routes/save');
 const adminRoutes = require('./routes/admin');
+const paymentRoutes = require('./routes/payment');
 
 const app = express();
 const server = http.createServer(app);
+
+const path = require('path');
 
 const ALLOWED_ORIGINS = [
   'https://alinutzu.github.io',
@@ -60,6 +63,10 @@ app.use('/api/battles', battleRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
 app.use('/api/save', saveRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/payment', paymentRoutes);
+
+// Serve static frontend (dev/test convenience)
+app.use(express.static(path.resolve(__dirname, '..')));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: Date.now() });

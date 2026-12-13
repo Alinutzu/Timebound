@@ -13,12 +13,12 @@ const STRUCTURES = {
     
     // Costs
     baseCost: 25,
-    costMultiplier: 1.18,
+    costMultiplier: 1.10,
     costResource: 'energy',
     
     // Production
     baseProduction: 0.2,
-    productionExponent: 1.0,
+    productionExponent: 1.1,
     resource: 'energy',
     
     // Unlock
@@ -40,11 +40,11 @@ const STRUCTURES = {
     tier: 1,
     
     baseCost: 150,
-    costMultiplier: 1.22,
+    costMultiplier: 1.18,
     costResource: 'energy',
     
     baseProduction: 0.8,
-    productionExponent: 1.05,
+    productionExponent: 1.1,
     resource: 'energy',
     
     unlockCondition: {
@@ -67,7 +67,7 @@ const STRUCTURES = {
     tier: 2,
     
     baseCost: 1500,
-    costMultiplier: 1.28,
+    costMultiplier: 1.22,
     costResource: 'energy',
     
     baseProduction: 4,

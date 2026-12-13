@@ -3,6 +3,7 @@
  */
 
 import stateManager from '../core/StateManager.js';
+import lifecycleManager from '../core/LifecycleManager.js';
 import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
 import Formatters from '../utils/Formatters.js';
@@ -112,9 +113,9 @@ class StatisticsSystem {
    */
   startTracking() {
     // Update play time every minute
-    setInterval(() => {
+    this.playTimeInterval = lifecycleManager.setInterval(() => {
       this.updatePlayTime();
-    }, 60000);
+    }, 60000, 'StatisticsPlayTime');
   }
   
   /**

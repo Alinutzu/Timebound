@@ -434,6 +434,16 @@ class StateManager {
           }
         };
       
+      case 'RESET_DAILY_QUESTS':
+        return {
+          ...state,
+          quests: {
+            ...state.quests,
+            completedToday: 0,
+            lastReset: Date.now()
+          }
+        };
+      
       case 'COMPLETE_QUEST':
         return {
           ...state,

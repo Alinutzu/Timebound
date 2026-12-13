@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idle-energy-empire-v2.1.0';
+const CACHE_NAME = 'idle-energy-empire-v2.2.0';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -20,7 +20,7 @@ const urlsToCache = [
   '/css/components/mini-games-cards.css',
   '/css/games/daily-spin.css',
   '/css/games/game-2048.css',
-  '/js/main.js'
+  '/dist/bundle.js'
 ];
 
 // Install event - cache resources
@@ -48,8 +48,23 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event - serve from cache, fallback to network
+// Fetch event - serve from cache, fallback to network, offline fallback for navigations
 self.addEventListener('fetch', (event) => {
+  // Navigation requests: network-first, fallback to cached index.html (offline)
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          // Update cache with fresh copy
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request)
       .then((response) => {
@@ -57,7 +72,10 @@ self.addEventListener('fetch', (event) => {
         if (response) {
           return response;
         }
-        return fetch(event.request);
+        return fetch(event.request).catch(() => {
+          // Offline fallback for other requests: try cached index.html
+          return caches.match('/index.html');
+        });
       })
   );
 });

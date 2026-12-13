@@ -5,7 +5,6 @@
 import stateManager from '../core/StateManager.js';
 import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
-import resourceManager from '../core/ResourceManager.js';
 import upgradeSystem from './UpgradeSystem.js';
 import resourceApi from '../api/ResourceAPI.js';
 
@@ -137,14 +136,14 @@ class TutorialSystem {
         highlight: true,
         onClick: 'click',
         condition: () => {
-          return resourceApi.get('gems') >= 100;
+          return resourceApi.get('gems') >= 50;
         }
       },
       
       {
         id: 'summon_guardian',
         title: 'Summon a Guardian',
-        message: 'Use 100 gems to summon your first guardian!',
+        message: 'Use 50 gems to summon your first guardian!',
         target: '#summon-guardian-btn',
         position: 'bottom',
         highlight: true,
@@ -201,7 +200,7 @@ class TutorialSystem {
       {
         id: 'ascension_teaser',
         title: 'Ascension (Prestige)',
-        message: 'When you reach 10M lifetime energy, you can ascend for permanent bonuses!',
+        message: 'When you reach 100M lifetime energy, you can ascend for permanent bonuses!',
         target: '#ascension-btn',
         position: 'left',
         highlight: true,

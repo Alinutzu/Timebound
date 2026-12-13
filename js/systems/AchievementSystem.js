@@ -7,7 +7,7 @@ import ACHIEVEMENTS from '../data/achievements.js';
 import stateManager from '../core/StateManager.js';
 import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
-import resourceManager from '../core/ResourceManager.js';
+import lifecycleManager from '../core/LifecycleManager.js';
 import resourceApi from '../api/ResourceAPI.js';
 
 class AchievementSystem {
@@ -66,7 +66,7 @@ class AchievementSystem {
    * Start periodic checking (for time-based achievements)
    */
   startPeriodicCheck() {
-    this.checkInterval = resourceManager.setInterval(() => {
+    this.checkInterval = lifecycleManager.setInterval(() => {
       this.checkAchievements();
     }, 5000, 'AchievementCheck'); // Check every 5 seconds
   }

@@ -7,7 +7,7 @@ import CONFIG from '../config.js';
 import stateManager from '../core/StateManager.js';
 import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
-import resourceManager from '../core/ResourceManager.js';
+import lifecycleManager from '../core/LifecycleManager.js';
 import upgradeSystem from './UpgradeSystem.js';
 import resourceApi from '../api/ResourceAPI.js';
 
@@ -458,7 +458,7 @@ class UpgradeQueueSystem {
    */
   startQueueProcessor() {
     // Process every second
-    this.processorInterval = resourceManager.setInterval(() => {
+    this.processorInterval = lifecycleManager.setInterval(() => {
       this.processQueue();
     }, 1000, 'UpgradeQueueProcessor');
   }

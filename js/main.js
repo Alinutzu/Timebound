@@ -7,10 +7,12 @@ import CONFIG from './config.js';
 import game from './core/Game.js';
 //import eventBus from './utils/EventBus.js';
 import eventBus from './utils/EventBus.js';
-import notificationHelper from './utils/NotificationHelper.js';
-import './systems/NotificationManager.js'; // Inițializează
 import logger from './utils/Logger.js';
 import stateManager from './core/StateManager.js';
+import tickManager from './core/TickManager.js';
+import lifecycleManager from './core/LifecycleManager.js';
+import api from './services/api.js';
+import shopSystem from './systems/ShopSystem.js';
 import resourceApi from './api/ResourceAPI.js';
 import Formatters from './utils/Formatters.js';
 import miniGameAchievementSystem from './systems/MiniGameAchievementSystem.js'; // ✅ ADĂUGAT
@@ -99,10 +101,46 @@ async function initApp() {
             checkDailyReward();
         }, 2000);
         
+        // Handle return from Stripe Checkout
+        handlePaymentReturn();
+        
     } catch (error) {
         logger.error('Main', 'Failed to initialize:', error);
         showError('Failed to load game. Please refresh the page.');
     }
+}
+
+/**
+ * Handle return from Stripe Checkout
+ */
+async function handlePaymentReturn() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') !== 'success') return;
+    const sessionId = params.get('session_id');
+    if (!sessionId) return;
+    const res = await api.verifyPayment(sessionId);
+    if (res && res.ok) {
+      const pkgId = res.packageId;
+      if (pkgId === 'vip') {
+        shopSystem.activateVIP();
+      } else if (pkgId && pkgId.startsWith('extra_spins_')) {
+        const localId = pkgId === 'extra_spins_3' ? 'extraSpins3' : 'extraSpins10';
+        shopSystem.completeSpinPurchase(localId);
+      } else if (pkgId) {
+        shopSystem.completePurchase(pkgId);
+      }
+      showNotification('Payment successful! Rewards added.', 'success');
+    }
+  } catch (e) {
+    logger.warn('Main', 'Payment return handling failed:', e.message);
+  } finally {
+    // Clean URL
+    const url = new URL(window.location.href);
+    url.searchParams.delete('payment');
+    url.searchParams.delete('session_id');
+    window.history.replaceState({}, '', url.toString());
+  }
 }
 
 /**
@@ -166,7 +204,7 @@ function initUI() {
     
     // Update last save time
     updateLastSaveTime();
-    setInterval(updateLastSaveTime, 1000);
+    lifecycleManager.setInterval(updateLastSaveTime, 1000, 'LastSaveTime');
     
     logger.info('Main', '✅ UI initialized');
 }
@@ -456,6 +494,8 @@ if (CONFIG.DEBUG_MODE || CONFIG.ENABLE_CHEATS) {
     window.eventBus = eventBus;
     window.stateManager = stateManager;
     window.logger = logger;
+    window.tickManager = tickManager;
+    window.resourceApi = resourceApi;
     
     // In-game cheat menu
     new CheatMenu();

@@ -19,14 +19,14 @@ const UPGRADES = {
     category: 'production',
     
     // Early-mid game backbone: simți câștigul, dar nu sari instant în infinit
-    maxLevel: 40,
+    maxLevel: 100,
     baseCost: 100,
-    costMultiplier: 1.55,    // scaling blând, potrivit pentru „primul” upgrade important
+    costMultiplier: 1.35,    // scaling blând, potrivit pentru „primul” upgrade important
     costResource: 'energy',
     
     effect: (level) => {
-      // ~+8% per level, compounding
-      return Math.pow(1.08, level);
+      // ~+15% per level, compounding
+      return Math.pow(1.15, level);
     },
     
     getDescription: (level) => {

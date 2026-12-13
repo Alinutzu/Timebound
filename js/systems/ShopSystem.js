@@ -10,6 +10,7 @@ import guardianSystem from './GuardianSystem.js';
 import { GUARDIAN_POOL, RARITIES } from '../data/guardians.js';
 import DailySpinGame from '../ui/games/DailySpinGame.js';
 import resourceApi from '../api/ResourceAPI.js';
+import api from '../services/api.js';
 
 class ShopSystem {
   constructor() {
@@ -35,24 +36,34 @@ class ShopSystem {
   }
   
   /**
-   * Purchase gem package (mock)
+   * Purchase gem package. Uses Stripe Checkout when configured, otherwise demo grant.
    */
-  purchasePackage(packageId) {
+  async purchasePackage(packageId) {
     const pkg = this.items.gemPackages[packageId];
-    
+
     if (!pkg) {
       logger.error('ShopSystem', `Package ${packageId} not found`);
       return false;
     }
-    
-    // In real implementation, this would trigger IAP
+
     logger.info('ShopSystem', `Initiating purchase: ${pkg.name} (${pkg.priceDisplay})`);
-    
     eventBus.emit('shop:purchase-initiated', { packageId, pkg });
-    
-    // For demo, complete immediately
+
+    try {
+      const status = await api.paymentStatus();
+      if (status && status.configured) {
+        const session = await api.createCheckout(packageId);
+        if (session && session.url) {
+          window.location.href = session.url;
+          return true;
+        }
+      }
+    } catch (e) {
+      logger.warn('ShopSystem', 'Payment backend unavailable, falling back to demo:', e.message);
+    }
+
+    // Demo / not configured: grant immediately (local testing)
     this.completePurchase(packageId);
-    
     return true;
   }
   
@@ -116,22 +127,37 @@ class ShopSystem {
 /**
  * Purchase spin package
  */
-purchaseSpinPackage(packageId) {
+async purchaseSpinPackage(packageId) {
   const pkg = this.items.miniGamesPackages[packageId];
-  
+
   if (!pkg) {
     logger.error('ShopSystem', `Spin package ${packageId} not found`);
     return false;
   }
-  
-  // In real implementation, this would trigger IAP
+
   logger.info('ShopSystem', `Initiating spin purchase: ${pkg.name} (${pkg.priceDisplay})`);
-  
   eventBus.emit('shop:purchase-initiated', { packageId, pkg });
-  
-  // For demo, complete immediately
+
+  // Only packs with a price mapping go through Stripe; others stay demo
+  const stripeId = packageId === 'extraSpins3' ? 'extra_spins_3'
+    : packageId === 'extraSpins10' ? 'extra_spins_10' : null;
+
+  if (stripeId) {
+    try {
+      const status = await api.paymentStatus();
+      if (status && status.configured) {
+        const session = await api.createCheckout(stripeId);
+        if (session && session.url) {
+          window.location.href = session.url;
+          return true;
+        }
+      }
+    } catch (e) {
+      logger.warn('ShopSystem', 'Payment backend unavailable, falling back to demo:', e.message);
+    }
+  }
+
   this.completeSpinPurchase(packageId);
-  
   return true;
 }
 
@@ -238,18 +264,28 @@ completeSpinPurchase(packageId) {
   }
   
   /**
-   * Purchase VIP
+   * Purchase VIP. Uses Stripe Checkout when configured, otherwise demo grant.
    */
-  purchaseVIP() {
+  async purchaseVIP() {
     const vip = this.items.vip;
-    
+
     logger.info('ShopSystem', `Initiating VIP purchase: ${vip.priceDisplay}`);
-    
     eventBus.emit('shop:vip-initiated', { vip });
-    
-    // For demo, activate immediately
+
+    try {
+      const status = await api.paymentStatus();
+      if (status && status.configured) {
+        const session = await api.createCheckout('vip');
+        if (session && session.url) {
+          window.location.href = session.url;
+          return true;
+        }
+      }
+    } catch (e) {
+      logger.warn('ShopSystem', 'Payment backend unavailable, falling back to demo:', e.message);
+    }
+
     this.activateVIP();
-    
     return true;
   }
   

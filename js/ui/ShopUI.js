@@ -95,10 +95,24 @@ class ShopUI {
                 <span>Unlimited Spins</span>
                 <small>for 24 hours</small>
               </div>
-            ` : `
+            ` : pkg.spins ? `
               <div class="spin-amount">
                 <span class="spin-count">${pkg.spins}</span>
                 <span>Extra Spins</span>
+              </div>
+            ` : pkg.undoMoves ? `
+              <div class="spin-amount">
+                <span class="spin-count">${pkg.undoMoves}</span>
+                <span>Undo Moves</span>
+              </div>
+            ` : pkg.powerUps ? `
+              <div class="spin-amount">
+                <span class="spin-count">5x</span>
+                <span>Power-Ups each</span>
+              </div>
+            ` : `
+              <div class="spin-amount">
+                <span class="spin-count">${pkg.name}</span>
               </div>
             `}
             
@@ -179,6 +193,7 @@ class ShopUI {
       let rewardText = '';
       if (ad.reward.energy) rewardText = `${Formatters.formatNumber(ad.reward.energy)} ⚡`;
       if (ad.reward.gems) rewardText = `${ad.reward.gems} 💎`;
+      if (ad.reward.mana) rewardText = `${Formatters.formatNumber(ad.reward.mana)} ✨`;
       if (ad.reward.multiplier) rewardText = `${ad.reward.multiplier}x for ${ad.reward.duration / 60000} min`;
       
       html += `

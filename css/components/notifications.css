@@ -21,9 +21,14 @@
     box-shadow: var(--shadow-xl);
     border-left: 4px solid var(--accent);
     animation: slideInRight 0.3s ease;
-    pointer-events: all;
+    /* Toasts must not block clicks on header buttons or tabs */
+    pointer-events: none;
     position: relative;
     overflow: hidden;
+}
+
+.notification-close {
+    pointer-events: auto;
 }
 
 @keyframes slideInRight {

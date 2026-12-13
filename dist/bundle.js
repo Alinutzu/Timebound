@@ -68,7 +68,7 @@ var AuthManager = /*#__PURE__*/function () {
       var _this$user;
       var extra = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
       this.state = newState;
-      if (extra.user) this.user = extra.user;
+      if ('user' in extra) this.user = extra.user;
       _EventBus["default"].emit('auth:stateChanged', _objectSpread({
         state: this.state,
         user: this.user
@@ -234,7 +234,7 @@ var AuthManager = /*#__PURE__*/function () {
 var authManager = new AuthManager();
 var _default = exports["default"] = authManager;
 
-},{"../services/api.js":20,"../utils/EventBus.js":62,"../utils/Logger.js":64}],2:[function(require,module,exports){
+},{"../services/api.js":20,"../utils/EventBus.js":67,"../utils/Logger.js":69}],2:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -528,7 +528,7 @@ var ResourceAPI = /*#__PURE__*/function () {
 var resourceApi = new ResourceAPI();
 var _default = exports["default"] = resourceApi;
 
-},{"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64}],3:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69}],3:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -604,8 +604,8 @@ var CONFIG = {
     // +35% per level
 
     // Guardians
-    GUARDIAN_SUMMON_COST: 500,
-    // gems
+    GUARDIAN_SUMMON_COST: 50,
+    // gems (aliniat cu server SUMMON_COST)
     GUARDIAN_RARITIES: {
       common: {
         weight: 50,
@@ -656,113 +656,10 @@ var _default = exports["default"] = CONFIG;
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.NOTIFICATION_CONFIG = void 0;
-exports.shouldShowNotification = shouldShowNotification;
-/**
- * Notification Configuration - ce notificări să apară
- */
-
-var NOTIFICATION_CONFIG = exports.NOTIFICATION_CONFIG = {
-  // Achievements - ÎNTOTDEAUNA
-  achievement: {
-    enabled: true,
-    priority: 4,
-    duration: 5000,
-    showOnMobile: true
-  },
-  // Ascension - ÎNTOTDEAUNA
-  ascension: {
-    enabled: true,
-    priority: 4,
-    duration: 8000,
-    showOnMobile: true
-  },
-  // Quest completat - DA
-  questCompleted: {
-    enabled: true,
-    priority: 3,
-    duration: 3000,
-    showOnMobile: true
-  },
-  // Quest claimed - NU pe mobile (vezi în badge)
-  questClaimed: {
-    enabled: true,
-    priority: 2,
-    duration: 2000,
-    showOnMobile: false
-  },
-  // Daily Reward - DA
-  dailyReward: {
-    enabled: true,
-    priority: 3,
-    duration: 4000,
-    showOnMobile: true
-  },
-  // Upgrade completat - NU pe mobile (prea multe)
-  upgradeCompleted: {
-    enabled: true,
-    priority: 2,
-    duration: 2000,
-    showOnMobile: false
-  },
-  // Structure purchased - NU niciodată (prea des)
-  structurePurchased: {
-    enabled: false,
-    priority: 1,
-    duration: 1500,
-    showOnMobile: false
-  },
-  // Save game - NU niciodată
-  gameSaved: {
-    enabled: false,
-    priority: 0,
-    duration: 1000,
-    showOnMobile: false
-  },
-  // Offline progress - DA
-  offlineProgress: {
-    enabled: true,
-    priority: 3,
-    duration: 5000,
-    showOnMobile: true
-  },
-  // Critical hit - NU (prea des)
-  criticalHit: {
-    enabled: false,
-    priority: 1,
-    duration: 1500,
-    showOnMobile: false
-  },
-  // Lucky gems - DA (e rar)
-  luckyGems: {
-    enabled: true,
-    priority: 3,
-    duration: 3000,
-    showOnMobile: true
-  }
-};
-
-/**
- * Check if notification should be shown
- */
-function shouldShowNotification(notificationType) {
-  var config = NOTIFICATION_CONFIG[notificationType];
-  if (!config || !config.enabled) return false;
-  var isMobile = window.innerWidth <= 768;
-  if (isMobile && !config.showOnMobile) return false;
-  return true;
-}
-
-},{}],5:[function(require,module,exports){
-"use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
 exports["default"] = void 0;
 var _config = _interopRequireDefault(require("../config.js"));
 var _StateManager = _interopRequireDefault(require("./StateManager.js"));
-var _SaveManager = _interopRequireDefault(require("./SaveManager.js"));
+var _PersistenceManager = _interopRequireDefault(require("./PersistenceManager.js"));
 var _TickManager = _interopRequireDefault(require("./TickManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
@@ -838,8 +735,14 @@ var Game = /*#__PURE__*/function () {
               _Logger["default"].info('Game', 'Initializing game...');
               _context.p = 2;
               // Load save
-              saveData = _SaveManager["default"].load();
+              saveData = _PersistenceManager["default"].loadLocal();
               if (saveData) {
+                _StateManager["default"].dispatch({
+                  type: 'LOAD_STATE',
+                  payload: {
+                    state: saveData.state
+                  }
+                });
                 _Logger["default"].info('Game', 'Save loaded successfully');
 
                 // Calculate offline progress
@@ -855,7 +758,7 @@ var Game = /*#__PURE__*/function () {
               _TickManager["default"].start();
 
               // Start auto-save
-              _SaveManager["default"].startAutoSave();
+              _PersistenceManager["default"].startAutoSave();
 
               // Initialize UI (will be done in UI layer)
               _EventBus["default"].emit('game:initialized');
@@ -900,7 +803,7 @@ var Game = /*#__PURE__*/function () {
   }, {
     key: "save",
     value: function save() {
-      return _SaveManager["default"].save();
+      return _PersistenceManager["default"].saveLocal();
     }
 
     /**
@@ -912,7 +815,7 @@ var Game = /*#__PURE__*/function () {
       if (!confirm('Are you sure you want to reset the game? All progress will be lost!')) {
         return false;
       }
-      _SaveManager["default"].deleteSave();
+      _PersistenceManager["default"].deleteSave();
       location.reload();
       return true;
     }
@@ -923,7 +826,7 @@ var Game = /*#__PURE__*/function () {
   }, {
     key: "exportSave",
     value: function exportSave() {
-      return _SaveManager["default"]["export"]();
+      return _PersistenceManager["default"].exportSave();
     }
 
     /**
@@ -937,7 +840,7 @@ var Game = /*#__PURE__*/function () {
           while (1) switch (_context2.n) {
             case 0:
               _context2.n = 1;
-              return _SaveManager["default"]["import"](file);
+              return _PersistenceManager["default"].importSave(file);
             case 1:
               return _context2.a(2, _context2.v);
           }
@@ -961,7 +864,7 @@ if (_config["default"].DEBUG_MODE) {
 }
 var _default = exports["default"] = game;
 
-},{"../config.js":3,"../systems/AchievementSystem.js":21,"../systems/AscensionSystem.js":22,"../systems/AutomationSystem.js":23,"../systems/BossSystem.js":24,"../systems/DailyRewardSystem.js":25,"../systems/GuardianSystem.js":26,"../systems/QuestSystem.js":29,"../systems/RealmSystem.js":30,"../systems/ShopSystem.js":31,"../systems/StatisticsSystem.js":32,"../systems/StructureSystem.js":33,"../systems/TutorialSystem.js":34,"../systems/UpgradeQueueSystem.js":35,"../systems/UpgradeSystem.js":36,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./SaveManager.js":7,"./StateManager.js":8,"./TickManager.js":9}],6:[function(require,module,exports){
+},{"../config.js":3,"../systems/AchievementSystem.js":21,"../systems/AscensionSystem.js":22,"../systems/AutomationSystem.js":23,"../systems/BossSystem.js":24,"../systems/DailyRewardSystem.js":25,"../systems/GuardianSystem.js":26,"../systems/QuestSystem.js":28,"../systems/RealmSystem.js":29,"../systems/ShopSystem.js":30,"../systems/StatisticsSystem.js":31,"../systems/StructureSystem.js":32,"../systems/TutorialSystem.js":33,"../systems/UpgradeQueueSystem.js":34,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./PersistenceManager.js":6,"./StateManager.js":8,"./TickManager.js":9}],5:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -976,13 +879,13 @@ function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = 
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); } /**
- * ResourceManager - Manages timeouts, intervals, and listeners
+ * LifecycleManager - Manages timeouts, intervals, and listeners
  * Prevents memory leaks by tracking and cleaning up resources
  */
-var ResourceManager = /*#__PURE__*/function () {
-  function ResourceManager() {
+var LifecycleManager = /*#__PURE__*/function () {
+  function LifecycleManager() {
     var _this = this;
-    _classCallCheck(this, ResourceManager);
+    _classCallCheck(this, LifecycleManager);
     this.timeouts = new Set();
     this.intervals = new Set();
     this.animations = new Set();
@@ -992,13 +895,13 @@ var ResourceManager = /*#__PURE__*/function () {
     window.addEventListener('beforeunload', function () {
       return _this.cleanup();
     });
-    _Logger["default"].info('ResourceManager', 'Initialized');
+    _Logger["default"].info('LifecycleManager', 'Initialized');
   }
 
   /**
    * Safe setTimeout with automatic tracking
    */
-  return _createClass(ResourceManager, [{
+  return _createClass(LifecycleManager, [{
     key: "setTimeout",
     value: function (_setTimeout) {
       function setTimeout(_x, _x2) {
@@ -1015,13 +918,13 @@ var ResourceManager = /*#__PURE__*/function () {
         try {
           callback();
         } catch (error) {
-          _Logger["default"].error('ResourceManager', "Error in timeout ".concat(debugLabel, ":"), error);
+          _Logger["default"].error('LifecycleManager', "Error in timeout ".concat(debugLabel, ":"), error);
         }
         _this2.timeouts["delete"](timeoutId);
       }, delay);
       this.timeouts.add(timeoutId);
       if (debugLabel) {
-        _Logger["default"].debug('ResourceManager', "Timeout created: ".concat(debugLabel));
+        _Logger["default"].debug('LifecycleManager', "Timeout created: ".concat(debugLabel));
       }
       return timeoutId;
     }
@@ -1045,12 +948,12 @@ var ResourceManager = /*#__PURE__*/function () {
         try {
           callback();
         } catch (error) {
-          _Logger["default"].error('ResourceManager', "Error in interval ".concat(debugLabel, ":"), error);
+          _Logger["default"].error('LifecycleManager', "Error in interval ".concat(debugLabel, ":"), error);
         }
       }, interval);
       this.intervals.add(intervalId);
       if (debugLabel) {
-        _Logger["default"].debug('ResourceManager', "Interval created: ".concat(debugLabel));
+        _Logger["default"].debug('LifecycleManager', "Interval created: ".concat(debugLabel));
       }
       return intervalId;
     }
@@ -1075,7 +978,7 @@ var ResourceManager = /*#__PURE__*/function () {
         try {
           callback();
         } catch (error) {
-          _Logger["default"].error('ResourceManager', "Error in animation ".concat(debugLabel, ":"), error);
+          _Logger["default"].error('LifecycleManager', "Error in animation ".concat(debugLabel, ":"), error);
         }
         _this3.animations["delete"](frameId);
       });
@@ -1151,7 +1054,7 @@ var ResourceManager = /*#__PURE__*/function () {
         handler: handler,
         options: options
       });
-      _Logger["default"].debug('ResourceManager', "Listener added: ".concat(event, " on ").concat(element.tagName));
+      _Logger["default"].debug('LifecycleManager', "Listener added: ".concat(event, " on ").concat(element.tagName));
     }
 
     /**
@@ -1175,28 +1078,28 @@ var ResourceManager = /*#__PURE__*/function () {
   }, {
     key: "cleanup",
     value: function cleanup() {
-      _Logger["default"].info('ResourceManager', 'Cleaning up all resources...');
+      _Logger["default"].info('LifecycleManager', 'Cleaning up all resources...');
 
       // Clear timeouts
       this.timeouts.forEach(function (id) {
         return clearTimeout(id);
       });
       this.timeouts.clear();
-      _Logger["default"].debug('ResourceManager', 'Timeouts cleared');
+      _Logger["default"].debug('LifecycleManager', 'Timeouts cleared');
 
       // Clear intervals
       this.intervals.forEach(function (id) {
         return clearInterval(id);
       });
       this.intervals.clear();
-      _Logger["default"].debug('ResourceManager', 'Intervals cleared');
+      _Logger["default"].debug('LifecycleManager', 'Intervals cleared');
 
       // Clear animations
       this.animations.forEach(function (id) {
         return cancelAnimationFrame(id);
       });
       this.animations.clear();
-      _Logger["default"].debug('ResourceManager', 'Animations cleared');
+      _Logger["default"].debug('LifecycleManager', 'Animations cleared');
 
       // Remove listeners
       this.listeners.forEach(function (_ref) {
@@ -1207,8 +1110,8 @@ var ResourceManager = /*#__PURE__*/function () {
         element.removeEventListener(event, handler, options);
       });
       this.listeners = [];
-      _Logger["default"].debug('ResourceManager', 'Listeners removed');
-      _Logger["default"].info('ResourceManager', 'Cleanup complete!');
+      _Logger["default"].debug('LifecycleManager', 'Listeners removed');
+      _Logger["default"].info('LifecycleManager', 'Cleanup complete!');
     }
 
     /**
@@ -1232,17 +1135,17 @@ var ResourceManager = /*#__PURE__*/function () {
     key: "debug",
     value: function debug() {
       var stats = this.getStats();
-      console.log('[ResourceManager] Active resources:', stats);
-      console.log('[ResourceManager] Timeouts:', Array.from(this.timeouts));
-      console.log('[ResourceManager] Intervals:', Array.from(this.intervals));
-      console.log('[ResourceManager] Listeners:', this.listeners);
+      console.log('[LifecycleManager] Active resources:', stats);
+      console.log('[LifecycleManager] Timeouts:', Array.from(this.timeouts));
+      console.log('[LifecycleManager] Intervals:', Array.from(this.intervals));
+      console.log('[LifecycleManager] Listeners:', this.listeners);
     }
   }]);
 }(); // Singleton
-var resourceManager = new ResourceManager();
-var _default = exports["default"] = resourceManager;
+var lifecycleManager = new LifecycleManager();
+var _default = exports["default"] = lifecycleManager;
 
-},{"../utils/Logger.js":64}],7:[function(require,module,exports){
+},{"../utils/Logger.js":69}],6:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1251,13 +1154,401 @@ Object.defineProperty(exports, "__esModule", {
 exports["default"] = void 0;
 var _config = _interopRequireDefault(require("../config.js"));
 var _StateManager = _interopRequireDefault(require("./StateManager.js"));
+var _SaveManager = _interopRequireDefault(require("./SaveManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, "default": e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t4 in e) "default" !== _t4 && {}.hasOwnProperty.call(e, _t4) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t4)) && (i.get || i.set) ? o(f, _t4, i) : f[_t4] = e[_t4]); return f; })(e, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+var SAVE_KEY = _config["default"].SAVE_KEY;
+var API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? '/api' : 'https://familyhub.go.ro/api';
+var PersistenceManager = /*#__PURE__*/function () {
+  function PersistenceManager() {
+    var _this = this;
+    _classCallCheck(this, PersistenceManager);
+    this.autoSaveInterval = null;
+    this.autoSaveEnabled = true;
+    this.cloudSaveEnabled = false;
+    this._listenersBound = false;
+    _EventBus["default"].on('auth:stateChanged', function (_ref) {
+      var state = _ref.state;
+      _this.cloudSaveEnabled = state === 'GUEST' || state === 'AUTHENTICATED';
+    });
+  }
+  return _createClass(PersistenceManager, [{
+    key: "saveLocal",
+    value: function saveLocal() {
+      try {
+        var state = _StateManager["default"].getState();
+        var saveData = {
+          version: _config["default"].VERSION,
+          timestamp: Date.now(),
+          state: state
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        _StateManager["default"].dispatch({
+          type: 'SAVE_GAME',
+          payload: {}
+        });
+        _EventBus["default"].emit('game:saved', {
+          timestamp: saveData.timestamp
+        });
+        return true;
+      } catch (error) {
+        _Logger["default"].error('[PersistenceManager] saveLocal failed:', error.message);
+        _EventBus["default"].emit('game:save-failed', {
+          error: error.message
+        });
+        return false;
+      }
+    }
+  }, {
+    key: "saveCloud",
+    value: function () {
+      var _saveCloud = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+        var _yield$import, api, state, payload, trimmed, _t;
+        return _regenerator().w(function (_context) {
+          while (1) switch (_context.p = _context.n) {
+            case 0:
+              if (this.cloudSaveEnabled) {
+                _context.n = 1;
+                break;
+              }
+              return _context.a(2, false);
+            case 1:
+              _context.p = 1;
+              _context.n = 2;
+              return Promise.resolve().then(function () {
+                return _interopRequireWildcard(require('../services/api.js'));
+              });
+            case 2:
+              _yield$import = _context.v;
+              api = _yield$import["default"];
+              state = _StateManager["default"].getState();
+              payload = JSON.stringify(state);
+              if (!(payload.length > 900000)) {
+                _context.n = 4;
+                break;
+              }
+              trimmed = {
+                resources: state.resources,
+                statistics: state.statistics,
+                structures: state.structures,
+                upgrades: state.upgrades,
+                guardians: state.guardians
+              };
+              _context.n = 3;
+              return api.saveCloud(trimmed);
+            case 3:
+              _context.n = 5;
+              break;
+            case 4:
+              _context.n = 5;
+              return api.saveCloud(state);
+            case 5:
+              _EventBus["default"].emit('game:cloud-saved');
+              return _context.a(2, true);
+            case 6:
+              _context.p = 6;
+              _t = _context.v;
+              if (_t.status !== 401) {
+                _Logger["default"].warn('[PersistenceManager] saveCloud failed:', _t.message);
+              }
+              return _context.a(2, false);
+          }
+        }, _callee, this, [[1, 6]]);
+      }));
+      function saveCloud() {
+        return _saveCloud.apply(this, arguments);
+      }
+      return saveCloud;
+    }()
+  }, {
+    key: "saveCloudBeacon",
+    value: function saveCloudBeacon() {
+      if (!this.cloudSaveEnabled) return;
+      try {
+        var token = localStorage.getItem('arena_token');
+        if (!token) return;
+        var state = _StateManager["default"].getState();
+        var payload = JSON.stringify({
+          state: state
+        });
+        navigator.sendBeacon("".concat(API_BASE, "/save"), payload);
+      } catch (error) {
+        _Logger["default"].warn('[PersistenceManager] saveCloudBeacon failed:', error.message);
+      }
+    }
+  }, {
+    key: "saveAll",
+    value: function () {
+      var _saveAll = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+        return _regenerator().w(function (_context2) {
+          while (1) switch (_context2.n) {
+            case 0:
+              this.saveLocal();
+              _context2.n = 1;
+              return this.saveCloud();
+            case 1:
+              return _context2.a(2);
+          }
+        }, _callee2, this);
+      }));
+      function saveAll() {
+        return _saveAll.apply(this, arguments);
+      }
+      return saveAll;
+    }()
+  }, {
+    key: "loadLocal",
+    value: function loadLocal() {
+      try {
+        var savedData = localStorage.getItem(SAVE_KEY);
+        if (!savedData) return null;
+        var saveData = JSON.parse(savedData);
+        if (!_SaveManager["default"].validateSave(saveData)) return null;
+        var migrated = _SaveManager["default"].migrate(saveData);
+        return migrated;
+      } catch (error) {
+        _Logger["default"].error('[PersistenceManager] loadLocal failed:', error.message);
+        return null;
+      }
+    }
+  }, {
+    key: "loadCloud",
+    value: function () {
+      var _loadCloud = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+        var _yield$import2, api, data, saveData, migrated, _t2;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.p = _context3.n) {
+            case 0:
+              _context3.p = 0;
+              _context3.n = 1;
+              return Promise.resolve().then(function () {
+                return _interopRequireWildcard(require('../services/api.js'));
+              });
+            case 1:
+              _yield$import2 = _context3.v;
+              api = _yield$import2["default"];
+              _context3.n = 2;
+              return api.loadCloud();
+            case 2:
+              data = _context3.v;
+              if (!data.state) {
+                _context3.n = 4;
+                break;
+              }
+              saveData = {
+                version: _config["default"].VERSION,
+                state: data.state
+              };
+              if (_SaveManager["default"].validateSave(saveData)) {
+                _context3.n = 3;
+                break;
+              }
+              return _context3.a(2, false);
+            case 3:
+              migrated = _SaveManager["default"].migrate(saveData);
+              _StateManager["default"].dispatch({
+                type: 'LOAD_STATE',
+                payload: {
+                  state: migrated.state
+                }
+              });
+              _EventBus["default"].emit('game:cloud-loaded');
+              return _context3.a(2, true);
+            case 4:
+              return _context3.a(2, false);
+            case 5:
+              _context3.p = 5;
+              _t2 = _context3.v;
+              _Logger["default"].warn('[PersistenceManager] loadCloud failed:', _t2.message);
+              return _context3.a(2, false);
+          }
+        }, _callee3, null, [[0, 5]]);
+      }));
+      function loadCloud() {
+        return _loadCloud.apply(this, arguments);
+      }
+      return loadCloud;
+    }()
+  }, {
+    key: "onVisibilityChange",
+    value: function onVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        this.saveLocal();
+        if (this.cloudSaveEnabled) this.saveCloudBeacon();
+      }
+    }
+  }, {
+    key: "onBeforeUnload",
+    value: function onBeforeUnload() {
+      this.saveLocal();
+    }
+  }, {
+    key: "bindListeners",
+    value: function bindListeners() {
+      var _this2 = this;
+      if (this._listenersBound) return;
+      this._listenersBound = true;
+      document.addEventListener('visibilitychange', function () {
+        return _this2.onVisibilityChange();
+      });
+      window.addEventListener('beforeunload', function () {
+        return _this2.onBeforeUnload();
+      });
+    }
+  }, {
+    key: "startAutoSave",
+    value: function startAutoSave() {
+      var _this3 = this;
+      var interval = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : _config["default"].AUTO_SAVE_INTERVAL;
+      this.stopAutoSave();
+      this.bindListeners();
+      this.autoSaveInterval = setInterval(function () {
+        if (_this3.autoSaveEnabled) {
+          _this3.saveLocal();
+          if (_this3.cloudSaveEnabled) _this3.saveCloud();
+        }
+      }, interval);
+      _Logger["default"].info('[PersistenceManager] Auto-save started');
+    }
+  }, {
+    key: "stopAutoSave",
+    value: function stopAutoSave() {
+      if (this.autoSaveInterval) {
+        clearInterval(this.autoSaveInterval);
+        this.autoSaveInterval = null;
+      }
+    }
+  }, {
+    key: "exportSave",
+    value: function exportSave() {
+      try {
+        var state = _StateManager["default"].getState();
+        var exportData = {
+          version: _config["default"].VERSION,
+          timestamp: Date.now(),
+          state: state
+        };
+        var json = JSON.stringify(exportData, null, 2);
+        var blob = new Blob([json], {
+          type: 'application/json'
+        });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = "idle_game_save_".concat(Date.now(), ".json");
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return true;
+      } catch (error) {
+        _Logger["default"].error('[PersistenceManager] export failed:', error.message);
+        return false;
+      }
+    }
+  }, {
+    key: "importSave",
+    value: function () {
+      var _importSave = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(file) {
+        var text, importData, migrated, _t3;
+        return _regenerator().w(function (_context4) {
+          while (1) switch (_context4.p = _context4.n) {
+            case 0:
+              _context4.p = 0;
+              _context4.n = 1;
+              return file.text();
+            case 1:
+              text = _context4.v;
+              importData = JSON.parse(text);
+              if (_SaveManager["default"].validateSave(importData)) {
+                _context4.n = 2;
+                break;
+              }
+              throw new Error('Invalid save file');
+            case 2:
+              migrated = _SaveManager["default"].migrate(importData);
+              _StateManager["default"].dispatch({
+                type: 'LOAD_STATE',
+                payload: {
+                  state: migrated.state
+                }
+              });
+              this.saveLocal();
+              _EventBus["default"].emit('game:imported');
+              return _context4.a(2, true);
+            case 3:
+              _context4.p = 3;
+              _t3 = _context4.v;
+              _Logger["default"].error('[PersistenceManager] import failed:', _t3.message);
+              return _context4.a(2, false);
+          }
+        }, _callee4, this, [[0, 3]]);
+      }));
+      function importSave(_x) {
+        return _importSave.apply(this, arguments);
+      }
+      return importSave;
+    }()
+  }, {
+    key: "deleteSave",
+    value: function deleteSave() {
+      try {
+        localStorage.removeItem(SAVE_KEY);
+        _EventBus["default"].emit('game:save-deleted');
+        return true;
+      } catch (error) {
+        _Logger["default"].error('[PersistenceManager] deleteSave failed:', error.message);
+        return false;
+      }
+    }
+  }, {
+    key: "hasSave",
+    value: function hasSave() {
+      return localStorage.getItem(SAVE_KEY) !== null;
+    }
+  }, {
+    key: "getSaveInfo",
+    value: function getSaveInfo() {
+      try {
+        var savedData = localStorage.getItem(SAVE_KEY);
+        if (!savedData) return null;
+        var saveData = JSON.parse(savedData);
+        return {
+          version: saveData.version,
+          timestamp: saveData.timestamp,
+          size: new Blob([savedData]).size
+        };
+      } catch (_unused) {
+        return null;
+      }
+    }
+  }]);
+}();
+var persistenceManager = new PersistenceManager();
+var _default = exports["default"] = persistenceManager;
+
+},{"../config.js":3,"../services/api.js":20,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./SaveManager.js":7,"./StateManager.js":8}],7:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports["default"] = void 0;
+var _config = _interopRequireDefault(require("../config.js"));
+var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
@@ -1272,187 +1563,42 @@ function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Can
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); } /**
- * SaveManager - Handle save/load with versioning and migration
- */
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 var SaveManager = /*#__PURE__*/function () {
   function SaveManager() {
     _classCallCheck(this, SaveManager);
-    this.saveKey = _config["default"].SAVE_KEY;
-    this.compressionEnabled = true;
-    this.autoSaveEnabled = true;
-    this.autoSaveInterval = null;
-    _Logger["default"].info('SaveManager', 'Initialized');
   }
-
-  /**
-   * Save game to localStorage
-   */
   return _createClass(SaveManager, [{
-    key: "save",
-    value: function save() {
-      try {
-        var state = _StateManager["default"].getState();
-
-        // Create save object
-        var saveData = {
-          version: _config["default"].VERSION,
-          timestamp: Date.now(),
-          state: state
-        };
-
-        // Stringify
-        var jsonString = JSON.stringify(saveData);
-
-        // Compress if enabled (simple LZString would be better in production)
-        if (this.compressionEnabled) {
-          // For now, just use regular JSON
-          // In production, use: jsonString = LZString.compress(jsonString);
-        }
-
-        // Save to localStorage
-        localStorage.setItem(this.saveKey, jsonString);
-
-        // Update last saved time
-        _StateManager["default"].dispatch({
-          type: 'SAVE_GAME',
-          payload: {}
-        });
-        _Logger["default"].info('SaveManager', 'Game saved successfully');
-        _EventBus["default"].emit('game:saved', {
-          timestamp: Date.now()
-        });
-        return true;
-      } catch (error) {
-        _Logger["default"].error('SaveManager', 'Failed to save game:', error);
-        _EventBus["default"].emit('game:save-failed', {
-          error: error.message
-        });
-        return false;
-      }
-    }
-
-    /**
-     * Load game from localStorage
-     */
-  }, {
-    key: "load",
-    value: function load() {
-      try {
-        var savedData = localStorage.getItem(this.saveKey);
-        if (!savedData) {
-          _Logger["default"].info('SaveManager', 'No save data found');
-          return null;
-        }
-
-        // Decompress if needed
-        var jsonString = savedData;
-        if (this.compressionEnabled) {
-          // jsonString = LZString.decompress(savedData) || savedData;
-        }
-
-        // Parse
-        var saveData = JSON.parse(jsonString);
-
-        // Validate
-        if (!this.validateSave(saveData)) {
-          _Logger["default"].error('SaveManager', 'Invalid save data');
-          return null;
-        }
-
-        // Migrate if needed
-        var migratedData = this.migrate(saveData);
-
-        // Load into state
-        _StateManager["default"].dispatch({
-          type: 'LOAD_STATE',
-          payload: {
-            state: migratedData.state
-          }
-        });
-        _Logger["default"].info('SaveManager', 'Game loaded successfully', {
-          version: migratedData.version,
-          timestamp: new Date(migratedData.timestamp).toLocaleString()
-        });
-        _EventBus["default"].emit('game:loaded', {
-          saveData: migratedData
-        });
-        return migratedData;
-      } catch (error) {
-        _Logger["default"].error('SaveManager', 'Failed to load game:', error);
-        _EventBus["default"].emit('game:load-failed', {
-          error: error.message
-        });
-        return null;
-      }
-    }
-
-    /**
-     * Validate save data structure
-     */
-  }, {
     key: "validateSave",
     value: function validateSave(saveData) {
-      if (!saveData || _typeof(saveData) !== 'object') {
-        return false;
-      }
-      if (!saveData.version || !saveData.state) {
-        return false;
-      }
-
-      // Basic structure validation
-      var requiredKeys = ['resources', 'structures', 'upgrades'];
-      for (var _i = 0, _requiredKeys = requiredKeys; _i < _requiredKeys.length; _i++) {
-        var key = _requiredKeys[_i];
-        if (!saveData.state[key]) {
-          _Logger["default"].warn('SaveManager', "Missing required key: ".concat(key));
-          return false;
-        }
+      if (!saveData || _typeof(saveData) !== 'object') return false;
+      if (!saveData.version || !saveData.state) return false;
+      var required = ['resources', 'structures', 'upgrades'];
+      for (var _i = 0, _required = required; _i < _required.length; _i++) {
+        var key = _required[_i];
+        if (!saveData.state[key]) return false;
       }
       return true;
     }
-
-    /**
-     * Migrate old save versions to current
-     */
   }, {
     key: "migrate",
     value: function migrate(saveData) {
       var savedVersion = saveData.version;
       var currentVersion = _config["default"].VERSION;
-      if (savedVersion === currentVersion) {
-        _Logger["default"].info('SaveManager', 'Save data is current version');
-        return saveData;
-      }
-      _Logger["default"].info('SaveManager', "Migrating from ".concat(savedVersion, " to ").concat(currentVersion));
-      var migratedState = _objectSpread({}, saveData.state);
-
-      // Migration logic based on version
-      // Example: v1.x.x → v2.x.x
+      if (savedVersion === currentVersion) return saveData;
+      _Logger["default"].info('[SaveManager] Migrating', savedVersion, '->', currentVersion);
+      var migrated = _objectSpread({}, saveData.state);
       if (this.compareVersions(savedVersion, '2.0.0') < 0) {
-        migratedState = this.migrateToV2(migratedState);
+        migrated = this.migrateToV2(migrated);
       }
-
-      // Add more migrations as needed
-      // if (this.compareVersions(savedVersion, '2.1.0') < 0) {
-      //   migratedState = this.migrateToV2_1(migratedState);
-      // }
-
       return _objectSpread(_objectSpread({}, saveData), {}, {
         version: currentVersion,
-        state: migratedState
+        state: migrated
       });
     }
-
-    /**
-     * Migration to v2.0.0
-     */
   }, {
     key: "migrateToV2",
     value: function migrateToV2(state) {
-      _Logger["default"].info('SaveManager', 'Applying v2.0.0 migration');
-
-      // Ensure new structure exists
       if (!state.ascension) {
         state.ascension = {
           level: 0,
@@ -1474,29 +1620,19 @@ var SaveManager = /*#__PURE__*/function () {
           autoBuyThreshold: 0.8
         };
       }
-
-      // Migrate old structure format
       if (state.structures) {
         var newStructures = {};
         for (var _i2 = 0, _Object$entries = Object.entries(state.structures); _i2 < _Object$entries.length; _i2++) {
           var _Object$entries$_i = _slicedToArray(_Object$entries[_i2], 2),
             key = _Object$entries$_i[0],
             value = _Object$entries$_i[1];
-          if (typeof value === 'number') {
-            // Old format: just level
-            newStructures[key] = {
-              level: value,
-              totalPurchased: value
-            };
-          } else {
-            // Already new format
-            newStructures[key] = value;
-          }
+          newStructures[key] = typeof value === 'number' ? {
+            level: value,
+            totalPurchased: value
+          } : value;
         }
         state.structures = newStructures;
       }
-
-      // Ensure new resource fields exist (from v2.0.0+)
       if (state.resources) {
         state.resources.tidalEnergy = state.resources.tidalEnergy || 0;
         state.resources.solarEssence = state.resources.solarEssence || 0;
@@ -1516,8 +1652,6 @@ var SaveManager = /*#__PURE__*/function () {
         state.caps.cryoEnergy = state.caps.cryoEnergy || _config["default"].BALANCING.BASE_CRYO_ENERGY_CAP;
         state.caps.cosmicEnergy = state.caps.cosmicEnergy || _config["default"].BALANCING.BASE_COSMIC_ENERGY_CAP;
       }
-
-      // Ensure statistics exist
       if (!state.statistics) {
         state.statistics = {
           sessionsPlayed: 1,
@@ -1537,231 +1671,23 @@ var SaveManager = /*#__PURE__*/function () {
       }
       return state;
     }
-
-    /**
-     * Compare version strings
-     * Returns: -1 if v1 < v2, 0 if equal, 1 if v1 > v2
-     */
   }, {
     key: "compareVersions",
     value: function compareVersions(v1, v2) {
-      var parts1 = v1.split('.').map(Number);
-      var parts2 = v2.split('.').map(Number);
+      var p1 = v1.split('.').map(Number);
+      var p2 = v2.split('.').map(Number);
       for (var i = 0; i < 3; i++) {
-        if (parts1[i] > parts2[i]) return 1;
-        if (parts1[i] < parts2[i]) return -1;
+        if (p1[i] > p2[i]) return 1;
+        if (p1[i] < p2[i]) return -1;
       }
       return 0;
     }
-
-    /**
-     * Export save as downloadable file
-     */
-  }, {
-    key: "export",
-    value: function _export() {
-      try {
-        var state = _StateManager["default"].getState();
-        var exportData = {
-          version: _config["default"].VERSION,
-          timestamp: Date.now(),
-          state: state
-        };
-        var json = JSON.stringify(exportData, null, 2);
-        var blob = new Blob([json], {
-          type: 'application/json'
-        });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = "idle_game_save_".concat(Date.now(), ".json");
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        _Logger["default"].info('SaveManager', 'Save exported');
-        _EventBus["default"].emit('game:exported');
-        return true;
-      } catch (error) {
-        _Logger["default"].error('SaveManager', 'Failed to export save:', error);
-        return false;
-      }
-    }
-
-    /**
-     * Import save from file
-     */
-  }, {
-    key: "import",
-    value: (function () {
-      var _import2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(file) {
-        var text, importData, migratedData, _t;
-        return _regenerator().w(function (_context) {
-          while (1) switch (_context.p = _context.n) {
-            case 0:
-              _context.p = 0;
-              _context.n = 1;
-              return file.text();
-            case 1:
-              text = _context.v;
-              importData = JSON.parse(text);
-              if (this.validateSave(importData)) {
-                _context.n = 2;
-                break;
-              }
-              throw new Error('Invalid save file');
-            case 2:
-              migratedData = this.migrate(importData);
-              _StateManager["default"].dispatch({
-                type: 'LOAD_STATE',
-                payload: {
-                  state: migratedData.state
-                }
-              });
-
-              // Save immediately
-              this.save();
-              _Logger["default"].info('SaveManager', 'Save imported successfully');
-              _EventBus["default"].emit('game:imported', {
-                saveData: migratedData
-              });
-              return _context.a(2, true);
-            case 3:
-              _context.p = 3;
-              _t = _context.v;
-              _Logger["default"].error('SaveManager', 'Failed to import save:', _t);
-              _EventBus["default"].emit('game:import-failed', {
-                error: _t.message
-              });
-              return _context.a(2, false);
-          }
-        }, _callee, this, [[0, 3]]);
-      }));
-      function _import(_x) {
-        return _import2.apply(this, arguments);
-      }
-      return _import;
-    }()
-    /**
-     * Delete save
-     */
-    )
-  }, {
-    key: "deleteSave",
-    value: function deleteSave() {
-      try {
-        localStorage.removeItem(this.saveKey);
-        _Logger["default"].info('SaveManager', 'Save deleted');
-        _EventBus["default"].emit('game:save-deleted');
-        return true;
-      } catch (error) {
-        _Logger["default"].error('SaveManager', 'Failed to delete save:', error);
-        return false;
-      }
-    }
-
-    /**
-     * Check if save exists
-     */
-  }, {
-    key: "hasSave",
-    value: function hasSave() {
-      return localStorage.getItem(this.saveKey) !== null;
-    }
-
-    /**
-     * Get save size in bytes
-     */
-  }, {
-    key: "getSaveSize",
-    value: function getSaveSize() {
-      var savedData = localStorage.getItem(this.saveKey);
-      if (!savedData) return 0;
-
-      // Rough estimate (UTF-16)
-      return new Blob([savedData]).size;
-    }
-
-    /**
-     * Get save info without loading
-     */
-  }, {
-    key: "getSaveInfo",
-    value: function getSaveInfo() {
-      try {
-        var savedData = localStorage.getItem(this.saveKey);
-        if (!savedData) return null;
-        var saveData = JSON.parse(savedData);
-        return {
-          version: saveData.version,
-          timestamp: saveData.timestamp,
-          size: this.getSaveSize(),
-          hasState: !!saveData.state
-        };
-      } catch (error) {
-        _Logger["default"].error('SaveManager', 'Failed to get save info:', error);
-        return null;
-      }
-    }
-
-    /**
-     * Start auto-save
-     */
-  }, {
-    key: "startAutoSave",
-    value: function startAutoSave() {
-      var _this = this;
-      if (this.autoSaveInterval) {
-        this.stopAutoSave();
-      }
-      this.autoSaveInterval = setInterval(function () {
-        if (_this.autoSaveEnabled) {
-          _this.save();
-        }
-      }, _config["default"].AUTO_SAVE_INTERVAL);
-      if (!this._beforeUnloadBound) {
-        this._beforeUnloadBound = true;
-        window.addEventListener('beforeunload', function () {
-          if (_this.autoSaveEnabled) {
-            _this.save();
-          }
-        });
-      }
-      _Logger["default"].info('SaveManager', "Auto-save started (every ".concat(_config["default"].AUTO_SAVE_INTERVAL / 1000, "s)"));
-    }
-
-    /**
-     * Stop auto-save
-     */
-  }, {
-    key: "stopAutoSave",
-    value: function stopAutoSave() {
-      if (this.autoSaveInterval) {
-        clearInterval(this.autoSaveInterval);
-        this.autoSaveInterval = null;
-        _Logger["default"].info('SaveManager', 'Auto-save stopped');
-      }
-    }
-
-    /**
-     * Toggle auto-save
-     */
-  }, {
-    key: "toggleAutoSave",
-    value: function toggleAutoSave(enabled) {
-      this.autoSaveEnabled = enabled;
-      if (enabled && !this.autoSaveInterval) {
-        this.startAutoSave();
-      } else if (!enabled && this.autoSaveInterval) {
-        this.stopAutoSave();
-      }
-    }
   }]);
-}(); // Singleton
+}();
 var saveManager = new SaveManager();
 var _default = exports["default"] = saveManager;
 
-},{"../config.js":3,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./StateManager.js":8}],8:[function(require,module,exports){
+},{"../config.js":3,"../utils/Logger.js":69}],8:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2155,6 +2081,13 @@ var StateManager = /*#__PURE__*/function () {
                 }
                 return quest;
               })
+            })
+          });
+        case 'RESET_DAILY_QUESTS':
+          return _objectSpread(_objectSpread({}, state), {}, {
+            quests: _objectSpread(_objectSpread({}, state.quests), {}, {
+              completedToday: 0,
+              lastReset: Date.now()
             })
           });
         case 'COMPLETE_QUEST':
@@ -2770,7 +2703,7 @@ var StateManager = /*#__PURE__*/function () {
 var stateManager = new StateManager();
 var _default = exports["default"] = stateManager;
 
-},{"../config.js":3,"../utils/EventBus.js":62,"../utils/Logger.js":64}],9:[function(require,module,exports){
+},{"../config.js":3,"../utils/EventBus.js":67,"../utils/Logger.js":69}],9:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2781,7 +2714,7 @@ var _config = _interopRequireDefault(require("../config.js"));
 var _StateManager = _interopRequireDefault(require("./StateManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
-var _ResourceManager = _interopRequireDefault(require("./ResourceManager.js"));
+var _LifecycleManager = _interopRequireDefault(require("./LifecycleManager.js"));
 var _RealmSystem = _interopRequireDefault(require("../systems/RealmSystem.js"));
 var _UpgradeSystem = _interopRequireDefault(require("../systems/UpgradeSystem.js"));
 var _GuardianSystem = _interopRequireDefault(require("../systems/GuardianSystem.js"));
@@ -2804,6 +2737,10 @@ var TickManager = /*#__PURE__*/function () {
     this.tickInterval = null;
     this.lastTick = Date.now();
     this.tickCount = 0;
+
+    // Milestone notification tracking
+    this.notifiedEnergyPerSec = new Set();
+    this.notifiedLifetime = new Set();
     this.deltaTime = 0;
 
     // Performance tracking
@@ -2830,7 +2767,7 @@ var TickManager = /*#__PURE__*/function () {
       this.lastTick = Date.now();
 
       // Use setInterval for consistent timing
-      this.tickInterval = _ResourceManager["default"].setInterval(function () {
+      this.tickInterval = _LifecycleManager["default"].setInterval(function () {
         _this.tick();
       }, _config["default"].TICK_RATE, 'GameLoop');
       _Logger["default"].info('TickManager', "Game loop started (".concat(_config["default"].TICK_RATE, "ms per tick)"));
@@ -2846,7 +2783,7 @@ var TickManager = /*#__PURE__*/function () {
       if (!this.isRunning) return;
       this.isRunning = false;
       if (this.tickInterval) {
-        _ResourceManager["default"].clearInterval(this.tickInterval);
+        _LifecycleManager["default"].clearInterval(this.tickInterval);
         this.tickInterval = null;
       }
       _Logger["default"].info('TickManager', 'Game loop stopped');
@@ -2885,6 +2822,9 @@ var TickManager = /*#__PURE__*/function () {
 
         // Update statistics
         this.updateStatistics();
+
+        // Check milestones for in-game notifications
+        this.checkMilestones();
         this.tickCount++;
 
         // Performance tracking
@@ -3074,6 +3014,44 @@ var TickManager = /*#__PURE__*/function () {
           amount: deltaMs
         }
       });
+    }
+
+    /**
+     * Check and notify milestones
+     */
+  }, {
+    key: "checkMilestones",
+    value: function checkMilestones() {
+      var state = _StateManager["default"].getState();
+      var energyPerSec = state.production.energy || 0;
+      var energyMilestones = [1000, 10000, 100000, 1000000];
+      for (var _i = 0, _energyMilestones = energyMilestones; _i < _energyMilestones.length; _i++) {
+        var m = _energyMilestones[_i];
+        if (energyPerSec >= m && !this.notifiedEnergyPerSec.has(m)) {
+          this.notifiedEnergyPerSec.add(m);
+          _EventBus["default"].emit('notification:show', {
+            type: 'milestone',
+            title: '⚡ Production Milestone!',
+            message: "You reached ".concat(m.toLocaleString(), " energy/s!"),
+            duration: 5000
+          });
+        }
+      }
+      var lifetime = state.ascension.lifetimeEnergy || 0;
+      var lifetimeMilestones = [1000000, 10000000, 100000000];
+      for (var _i2 = 0, _lifetimeMilestones = lifetimeMilestones; _i2 < _lifetimeMilestones.length; _i2++) {
+        var _m = _lifetimeMilestones[_i2];
+        if (lifetime >= _m && !this.notifiedLifetime.has(_m)) {
+          this.notifiedLifetime.add(_m);
+          var label = _m === 100000000 ? 'Ascension available! ✨' : "".concat((_m / 1e6).toFixed(0), "M Lifetime Energy");
+          _EventBus["default"].emit('notification:show', {
+            type: 'milestone',
+            title: '🌟 Lifetime Milestone!',
+            message: label,
+            duration: 6000
+          });
+        }
+      }
     }
 
     /**
@@ -3297,7 +3275,7 @@ var TickManager = /*#__PURE__*/function () {
 var tickManager = new TickManager();
 var _default = exports["default"] = tickManager;
 
-},{"../config.js":3,"../systems/GuardianSystem.js":26,"../systems/RealmSystem.js":30,"../systems/UpgradeSystem.js":36,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./ResourceManager.js":6,"./StateManager.js":8}],10:[function(require,module,exports){
+},{"../config.js":3,"../systems/GuardianSystem.js":26,"../systems/RealmSystem.js":29,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./LifecycleManager.js":5,"./StateManager.js":8}],10:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4109,7 +4087,7 @@ var ACHIEVEMENTS = {
 };
 var _default = exports["default"] = ACHIEVEMENTS;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/StructureSystem.js":33}],11:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/StructureSystem.js":32}],11:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -6735,11 +6713,11 @@ var STRUCTURES = {
     tier: 1,
     // Costs
     baseCost: 25,
-    costMultiplier: 1.18,
+    costMultiplier: 1.10,
     costResource: 'energy',
     // Production
     baseProduction: 0.2,
-    productionExponent: 1.0,
+    productionExponent: 1.1,
     resource: 'energy',
     // Unlock
     unlockCondition: null,
@@ -6755,10 +6733,10 @@ var STRUCTURES = {
     emoji: '💨',
     tier: 1,
     baseCost: 150,
-    costMultiplier: 1.22,
+    costMultiplier: 1.18,
     costResource: 'energy',
     baseProduction: 0.8,
-    productionExponent: 1.05,
+    productionExponent: 1.1,
     resource: 'energy',
     unlockCondition: {
       resources: {
@@ -6775,7 +6753,7 @@ var STRUCTURES = {
     emoji: '💧',
     tier: 2,
     baseCost: 1500,
-    costMultiplier: 1.28,
+    costMultiplier: 1.22,
     costResource: 'energy',
     baseProduction: 4,
     productionExponent: 1.1,
@@ -7613,14 +7591,14 @@ var UPGRADES = {
     emoji: '⚡',
     category: 'production',
     // Early-mid game backbone: simți câștigul, dar nu sari instant în infinit
-    maxLevel: 40,
+    maxLevel: 100,
     baseCost: 100,
-    costMultiplier: 1.55,
+    costMultiplier: 1.35,
     // scaling blând, potrivit pentru „primul” upgrade important
     costResource: 'energy',
     effect: function effect(level) {
-      // ~+8% per level, compounding
-      return Math.pow(1.08, level);
+      // ~+15% per level, compounding
+      return Math.pow(1.15, level);
     },
     getDescription: function getDescription(level) {
       var bonus = ((Math.pow(1.08, level) - 1) * 100).toFixed(1);
@@ -8309,10 +8287,12 @@ var _default = exports["default"] = UPGRADES;
 var _config = _interopRequireDefault(require("./config.js"));
 var _Game = _interopRequireDefault(require("./core/Game.js"));
 var _EventBus = _interopRequireDefault(require("./utils/EventBus.js"));
-var _NotificationHelper = _interopRequireDefault(require("./utils/NotificationHelper.js"));
-require("./systems/NotificationManager.js");
 var _Logger = _interopRequireDefault(require("./utils/Logger.js"));
 var _StateManager = _interopRequireDefault(require("./core/StateManager.js"));
+var _TickManager = _interopRequireDefault(require("./core/TickManager.js"));
+var _LifecycleManager = _interopRequireDefault(require("./core/LifecycleManager.js"));
+var _api = _interopRequireDefault(require("./services/api.js"));
+var _ShopSystem = _interopRequireDefault(require("./systems/ShopSystem.js"));
 var _ResourceAPI = _interopRequireDefault(require("./api/ResourceAPI.js"));
 var _Formatters = _interopRequireDefault(require("./utils/Formatters.js"));
 var _MiniGameAchievementSystem = _interopRequireDefault(require("./systems/MiniGameAchievementSystem.js"));
@@ -8332,7 +8312,7 @@ var _AutomationUI = _interopRequireDefault(require("./ui/AutomationUI.js"));
 var _PuzzleUI = _interopRequireDefault(require("./ui/PuzzleUI.js"));
 var _BadgeManager = _interopRequireDefault(require("./ui/BadgeManager.js"));
 var _ConfirmModal = _interopRequireDefault(require("./ui/ConfirmModal.js"));
-var _NotificationManager2 = _interopRequireDefault(require("./ui/NotificationManager.js"));
+var _NotificationManager = _interopRequireDefault(require("./ui/NotificationManager.js"));
 var _ModalManager = _interopRequireDefault(require("./ui/ModalManager.js"));
 var _TabManager = _interopRequireDefault(require("./ui/TabManager.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
@@ -8349,7 +8329,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
  * Main Entry Point
  * Initializes the game and binds UI
  */ //import eventBus from './utils/EventBus.js';
-// Inițializează
 // ✅ ADĂUGAT
 // UI Managers
 // Component Managers
@@ -8371,7 +8350,7 @@ function initApp() {
   return _initApp.apply(this, arguments);
 }
 /**
- * Show loading screen with progress
+ * Handle return from Stripe Checkout
  */
 function _initApp() {
   _initApp = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
@@ -8419,6 +8398,9 @@ function _initApp() {
           setTimeout(function () {
             checkDailyReward();
           }, 2000);
+
+          // Handle return from Stripe Checkout
+          handlePaymentReturn();
           _context2.n = 5;
           break;
         case 4:
@@ -8432,6 +8414,70 @@ function _initApp() {
     }, _callee2, null, [[1, 4]]);
   }));
   return _initApp.apply(this, arguments);
+}
+function handlePaymentReturn() {
+  return _handlePaymentReturn.apply(this, arguments);
+}
+/**
+ * Show loading screen with progress
+ */
+function _handlePaymentReturn() {
+  _handlePaymentReturn = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+    var params, sessionId, res, pkgId, localId, url, _t2;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.p = _context3.n) {
+        case 0:
+          _context3.p = 0;
+          params = new URLSearchParams(window.location.search);
+          if (!(params.get('payment') !== 'success')) {
+            _context3.n = 1;
+            break;
+          }
+          return _context3.a(2);
+        case 1:
+          sessionId = params.get('session_id');
+          if (sessionId) {
+            _context3.n = 2;
+            break;
+          }
+          return _context3.a(2);
+        case 2:
+          _context3.n = 3;
+          return _api["default"].verifyPayment(sessionId);
+        case 3:
+          res = _context3.v;
+          if (res && res.ok) {
+            pkgId = res.packageId;
+            if (pkgId === 'vip') {
+              _ShopSystem["default"].activateVIP();
+            } else if (pkgId && pkgId.startsWith('extra_spins_')) {
+              localId = pkgId === 'extra_spins_3' ? 'extraSpins3' : 'extraSpins10';
+              _ShopSystem["default"].completeSpinPurchase(localId);
+            } else if (pkgId) {
+              _ShopSystem["default"].completePurchase(pkgId);
+            }
+            showNotification('Payment successful! Rewards added.', 'success');
+          }
+          _context3.n = 5;
+          break;
+        case 4:
+          _context3.p = 4;
+          _t2 = _context3.v;
+          _Logger["default"].warn('Main', 'Payment return handling failed:', _t2.message);
+        case 5:
+          _context3.p = 5;
+          // Clean URL
+          url = new URL(window.location.href);
+          url.searchParams["delete"]('payment');
+          url.searchParams["delete"]('session_id');
+          window.history.replaceState({}, '', url.toString());
+          return _context3.f(5);
+        case 6:
+          return _context3.a(2);
+      }
+    }, _callee3, null, [[0, 4, 5, 6]]);
+  }));
+  return _handlePaymentReturn.apply(this, arguments);
 }
 function showLoadingScreen() {
   var loadingScreen = document.getElementById('loading-screen');
@@ -8474,7 +8520,7 @@ function initUI() {
   var modalManager = new _ModalManager["default"]();
 
   // Initialize notification manager
-  var notificationManager = new _NotificationManager2["default"]();
+  var notificationManager = new _NotificationManager["default"]();
 
   // Initialize tab content
   new _StructuresUI["default"]('structures-container');
@@ -8490,7 +8536,7 @@ function initUI() {
 
   // Update last save time
   updateLastSaveTime();
-  setInterval(updateLastSaveTime, 1000);
+  _LifecycleManager["default"].setInterval(updateLastSaveTime, 1000, 'LastSaveTime');
   _Logger["default"].info('Main', '✅ UI initialized');
 }
 
@@ -8553,9 +8599,6 @@ function bindGlobalEvents() {
   // Listen for game events
   _EventBus["default"].on('game:saved', function () {
     showNotification('Progress saved', 'success', 2000);
-  });
-  _EventBus["default"].on('notification:show', function (data) {
-    showNotification(data.message, data.type || 'info', data.duration);
   });
 }
 
@@ -8809,6 +8852,8 @@ if (_config["default"].DEBUG_MODE || _config["default"].ENABLE_CHEATS) {
   window.eventBus = _EventBus["default"];
   window.stateManager = _StateManager["default"];
   window.logger = _Logger["default"];
+  window.tickManager = _TickManager["default"];
+  window.resourceApi = _ResourceAPI["default"];
 
   // In-game cheat menu
   new _CheatMenu["default"]();
@@ -8920,7 +8965,7 @@ document.addEventListener('click', function (e) {
 });
 // ===== SFÂRȘIT HAPTIC FEEDBACK =====
 
-},{"./api/ResourceAPI.js":2,"./config.js":3,"./core/Game.js":5,"./core/StateManager.js":8,"./systems/MiniGameAchievementSystem.js":27,"./systems/NotificationManager.js":28,"./ui/AchievementsUI.js":37,"./ui/ArenaUI.js":38,"./ui/AutomationUI.js":39,"./ui/BadgeManager.js":40,"./ui/BossesUI.js":41,"./ui/CheatMenu.js":42,"./ui/ConfirmModal.js":43,"./ui/DailyRewardUI.js":44,"./ui/GuardiansUI.js":45,"./ui/ModalManager.js":47,"./ui/NotificationManager.js":48,"./ui/PuzzleUI.js":49,"./ui/QuestsUI.js":50,"./ui/ShopUI.js":51,"./ui/StatisticsUI.js":52,"./ui/StructuresUI.js":53,"./ui/TabManager.js":54,"./ui/UpgradesUI.js":55,"./ui/components/ResourceDisplay.js":56,"./utils/EventBus.js":62,"./utils/Formatters.js":63,"./utils/Logger.js":64,"./utils/NotificationHelper.js":65}],20:[function(require,module,exports){
+},{"./api/ResourceAPI.js":2,"./config.js":3,"./core/Game.js":4,"./core/LifecycleManager.js":5,"./core/StateManager.js":8,"./core/TickManager.js":9,"./services/api.js":20,"./systems/MiniGameAchievementSystem.js":27,"./systems/ShopSystem.js":30,"./ui/AchievementsUI.js":36,"./ui/ArenaUI.js":37,"./ui/AutomationUI.js":38,"./ui/BadgeManager.js":39,"./ui/BossesUI.js":40,"./ui/CheatMenu.js":41,"./ui/ConfirmModal.js":42,"./ui/DailyRewardUI.js":43,"./ui/GuardiansUI.js":44,"./ui/ModalManager.js":46,"./ui/NotificationManager.js":47,"./ui/PuzzleUI.js":48,"./ui/QuestsUI.js":49,"./ui/ShopUI.js":50,"./ui/StatisticsUI.js":51,"./ui/StructuresUI.js":52,"./ui/TabManager.js":53,"./ui/UpgradesUI.js":54,"./ui/components/ResourceDisplay.js":61,"./utils/EventBus.js":67,"./utils/Formatters.js":68,"./utils/Logger.js":69}],20:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9067,10 +9112,22 @@ var _default = exports["default"] = {
   },
   loadCloud: function loadCloud() {
     return request('GET', '/save');
+  },
+  // Payments
+  paymentStatus: function paymentStatus() {
+    return request('GET', '/payment/status');
+  },
+  createCheckout: function createCheckout(packageId) {
+    return request('POST', '/payment/checkout', {
+      packageId: packageId
+    });
+  },
+  verifyPayment: function verifyPayment(sessionId) {
+    return request('GET', "/payment/verify?session_id=".concat(encodeURIComponent(sessionId)));
   }
 };
 
-},{"../utils/EventBus.js":62}],21:[function(require,module,exports){
+},{"../utils/EventBus.js":67}],21:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9081,7 +9138,7 @@ var _achievements = _interopRequireDefault(require("../data/achievements.js"));
 var _StateManager = _interopRequireDefault(require("../core/StateManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
-var _ResourceManager = _interopRequireDefault(require("../core/ResourceManager.js"));
+var _LifecycleManager = _interopRequireDefault(require("../core/LifecycleManager.js"));
 var _ResourceAPI = _interopRequireDefault(require("../api/ResourceAPI.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
@@ -9185,7 +9242,7 @@ var AchievementSystem = /*#__PURE__*/function () {
     key: "startPeriodicCheck",
     value: function startPeriodicCheck() {
       var _this2 = this;
-      this.checkInterval = _ResourceManager["default"].setInterval(function () {
+      this.checkInterval = _LifecycleManager["default"].setInterval(function () {
         _this2.checkAchievements();
       }, 5000, 'AchievementCheck'); // Check every 5 seconds
     }
@@ -9575,7 +9632,7 @@ window.claimAchievement = function (achievementKey) {
 };
 var _default = exports["default"] = achievementSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/ResourceManager.js":6,"../core/StateManager.js":8,"../data/achievements.js":10,"../utils/EventBus.js":62,"../utils/Logger.js":64}],22:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../data/achievements.js":10,"../utils/EventBus.js":67,"../utils/Logger.js":69}],22:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9921,7 +9978,7 @@ var AscensionSystem = /*#__PURE__*/function () {
 var ascensionSystem = new AscensionSystem();
 var _default = exports["default"] = ascensionSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./UpgradeSystem.js":36}],23:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],23:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9931,7 +9988,7 @@ exports["default"] = void 0;
 var _StateManager = _interopRequireDefault(require("../core/StateManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
-var _ResourceManager = _interopRequireDefault(require("../core/ResourceManager.js"));
+var _LifecycleManager = _interopRequireDefault(require("../core/LifecycleManager.js"));
 var _StructureSystem = _interopRequireDefault(require("./StructureSystem.js"));
 var _QuestSystem = _interopRequireDefault(require("./QuestSystem.js"));
 var _UpgradeSystem = _interopRequireDefault(require("./UpgradeSystem.js"));
@@ -10064,7 +10121,7 @@ var AutomationSystem = /*#__PURE__*/function () {
     key: "startAutomationLoop",
     value: function startAutomationLoop() {
       var _this2 = this;
-      this.automationInterval = _ResourceManager["default"].setInterval(function () {
+      this.automationInterval = _LifecycleManager["default"].setInterval(function () {
         _this2.tick();
       }, 5000, 'AutomationLoop'); // Every 5 seconds
     }
@@ -10439,7 +10496,7 @@ var AutomationSystem = /*#__PURE__*/function () {
 var automationSystem = new AutomationSystem();
 var _default = exports["default"] = automationSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/ResourceManager.js":6,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./GuardianSystem.js":26,"./QuestSystem.js":29,"./StructureSystem.js":33,"./UpgradeQueueSystem.js":35,"./UpgradeSystem.js":36}],24:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26,"./QuestSystem.js":28,"./StructureSystem.js":32,"./UpgradeQueueSystem.js":34,"./UpgradeSystem.js":35}],24:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11052,7 +11109,7 @@ var BossSystem = /*#__PURE__*/function () {
 var bossSystem = new BossSystem();
 var _default = exports["default"] = bossSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/bosses.js":11,"../data/guardians.js":12,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./GuardianSystem.js":26,"./StructureSystem.js":33}],25:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/bosses.js":11,"../data/guardians.js":12,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26,"./StructureSystem.js":32}],25:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11433,7 +11490,7 @@ var DailyRewardSystem = /*#__PURE__*/function () {
 var dailyRewardSystem = new DailyRewardSystem();
 var _default = exports["default"] = dailyRewardSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./GuardianSystem.js":26}],26:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26}],26:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12249,7 +12306,7 @@ var GuardianSystem = /*#__PURE__*/function () {
 var guardianSystem = new GuardianSystem();
 var _default = exports["default"] = guardianSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/guardians.js":12,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./UpgradeSystem.js":36}],27:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/guardians.js":12,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],27:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12602,204 +12659,7 @@ var MiniGameAchievementSystem = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new MiniGameAchievementSystem();
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/miniGameAchievements.js":13,"../utils/EventBus.js":62,"../utils/Logger.js":64}],28:[function(require,module,exports){
-"use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports["default"] = void 0;
-var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
-var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
-function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
-function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); } /**
- * NotificationManager - Smart notification filtering
- */
-var NotificationManager = /*#__PURE__*/function () {
-  function NotificationManager() {
-    _classCallCheck(this, NotificationManager);
-    this.container = document.getElementById('notification-container');
-    this.queue = [];
-    this.activeNotifications = [];
-    this.maxNotifications = window.innerWidth <= 768 ? 2 : 4; // Max 2 pe mobile, 4 pe desktop
-
-    // Prioritățile notificărilor
-    this.priorities = {
-      'critical': 5,
-      // Erori importante
-      'achievement': 4,
-      // Achievement-uri
-      'ascension': 4,
-      // Ascension
-      'quest': 3,
-      // Quest completat
-      'reward': 3,
-      // Daily reward
-      'upgrade': 2,
-      // Upgrade completat
-      'purchase': 1,
-      // Cumpărare structură
-      'info': 0 // Info generală
-    };
-
-    // Cooldown pentru același tip de notificare
-    this.cooldowns = {};
-    this.cooldownTime = 3000; // 3 secunde între același tip
-
-    this.subscribeToEvents();
-    _Logger["default"].info('NotificationManager', 'Initialized');
-  }
-  return _createClass(NotificationManager, [{
-    key: "subscribeToEvents",
-    value: function subscribeToEvents() {
-      var _this = this;
-      // Reascultă la resize pentru a ajusta maxNotifications
-      window.addEventListener('resize', function () {
-        _this.maxNotifications = window.innerWidth <= 768 ? 2 : 4;
-      });
-    }
-
-    /**
-     * Show notification with smart filtering
-     */
-  }, {
-    key: "show",
-    value: function show(_ref) {
-      var _ref$type = _ref.type,
-        type = _ref$type === void 0 ? 'info' : _ref$type,
-        title = _ref.title,
-        message = _ref.message,
-        _ref$description = _ref.description,
-        description = _ref$description === void 0 ? '' : _ref$description,
-        _ref$duration = _ref.duration,
-        duration = _ref$duration === void 0 ? 3000 : _ref$duration;
-      // Verifică cooldown
-      if (this.isOnCooldown(type)) {
-        _Logger["default"].debug('NotificationManager', "Notification ".concat(type, " on cooldown, skipping"));
-        return;
-      }
-      var notification = {
-        id: Date.now() + Math.random(),
-        type: type,
-        title: title,
-        message: message,
-        description: description,
-        duration: duration,
-        priority: this.priorities[type] || 0,
-        timestamp: Date.now()
-      };
-
-      // Adaugă în queue
-      this.queue.push(notification);
-      this.setCooldown(type);
-
-      // Procesează queue-ul
-      this.processQueue();
-    }
-
-    /**
-     * Process notification queue based on priority
-     */
-  }, {
-    key: "processQueue",
-    value: function processQueue() {
-      // Sortează după prioritate
-      this.queue.sort(function (a, b) {
-        return b.priority - a.priority;
-      });
-
-      // Afișează doar dacă avem loc
-      while (this.activeNotifications.length < this.maxNotifications && this.queue.length > 0) {
-        var notification = this.queue.shift();
-        this.displayNotification(notification);
-      }
-    }
-
-    /**
-     * Display notification DOM
-     */
-  }, {
-    key: "displayNotification",
-    value: function displayNotification(notification) {
-      var _this2 = this;
-      var el = document.createElement('div');
-      el.className = "notification ".concat(notification.type);
-      el.dataset.id = notification.id;
-
-      // Construiește conținutul - MAI COMPACT pe mobile
-      var isMobile = window.innerWidth <= 768;
-      el.innerHTML = "\n      <div class=\"notification-header\">\n        <h4 class=\"notification-title\">".concat(notification.title, "</h4>\n        <button class=\"notification-close\" aria-label=\"Close\">&times;</button>\n      </div>\n      <p class=\"notification-message\">").concat(notification.message, "</p>\n      ").concat(!isMobile && notification.description ? "<p class=\"notification-description\">".concat(notification.description, "</p>") : '', "\n    ");
-
-      // Close button
-      el.querySelector('.notification-close').addEventListener('click', function () {
-        _this2.closeNotification(notification.id);
-      });
-
-      // Auto-close
-      setTimeout(function () {
-        _this2.closeNotification(notification.id);
-      }, notification.duration);
-      this.container.appendChild(el);
-      this.activeNotifications.push(notification);
-      _Logger["default"].debug('NotificationManager', "Displayed: ".concat(notification.title));
-    }
-
-    /**
-     * Close notification
-     */
-  }, {
-    key: "closeNotification",
-    value: function closeNotification(id) {
-      var _this3 = this;
-      var el = this.container.querySelector("[data-id=\"".concat(id, "\"]"));
-      if (!el) return;
-      el.classList.add('closing');
-      setTimeout(function () {
-        el.remove();
-        _this3.activeNotifications = _this3.activeNotifications.filter(function (n) {
-          return n.id !== id;
-        });
-
-        // Procesează queue-ul din nou
-        _this3.processQueue();
-      }, 300);
-    }
-
-    /**
-     * Cooldown management
-     */
-  }, {
-    key: "isOnCooldown",
-    value: function isOnCooldown(type) {
-      return this.cooldowns[type] && Date.now() - this.cooldowns[type] < this.cooldownTime;
-    }
-  }, {
-    key: "setCooldown",
-    value: function setCooldown(type) {
-      this.cooldowns[type] = Date.now();
-    }
-
-    /**
-     * Clear all notifications
-     */
-  }, {
-    key: "clearAll",
-    value: function clearAll() {
-      this.container.innerHTML = '';
-      this.activeNotifications = [];
-      this.queue = [];
-    }
-  }]);
-}();
-var notificationManager = new NotificationManager();
-var _default = exports["default"] = notificationManager;
-
-},{"../utils/EventBus.js":62,"../utils/Logger.js":64}],29:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/miniGameAchievements.js":13,"../utils/EventBus.js":67,"../utils/Logger.js":69}],28:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13466,9 +13326,10 @@ var QuestSystem = /*#__PURE__*/function () {
     value: function resetDaily() {
       var state = _StateManager["default"].getState();
 
-      // Reset daily counter
-      state.quests.completedToday = 0;
-      state.quests.lastReset = Date.now();
+      // Reset daily counter (via dispatch, not direct mutation)
+      _StateManager["default"].dispatch({
+        type: 'RESET_DAILY_QUESTS'
+      });
 
       // Generate new quests if needed
       if (state.quests.active.length < this.maxActiveQuests) {
@@ -13482,7 +13343,7 @@ var QuestSystem = /*#__PURE__*/function () {
 var questSystem = new QuestSystem();
 var _default = exports["default"] = questSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/quests.js":14,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./UpgradeSystem.js":36}],30:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/StateManager.js":8,"../data/quests.js":14,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],29:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13835,7 +13696,7 @@ var RealmSystem = /*#__PURE__*/function () {
 var realmSystem = new RealmSystem();
 var _default = exports["default"] = realmSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/realms.js":15,"../utils/EventBus.js":62,"../utils/Logger.js":64}],31:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/realms.js":15,"../utils/EventBus.js":67,"../utils/Logger.js":69}],30:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13850,6 +13711,7 @@ var _GuardianSystem = _interopRequireDefault(require("./GuardianSystem.js"));
 var _guardians = require("../data/guardians.js");
 var _DailySpinGame = _interopRequireDefault(require("../ui/games/DailySpinGame.js"));
 var _ResourceAPI = _interopRequireDefault(require("../api/ResourceAPI.js"));
+var _api = _interopRequireDefault(require("../services/api.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
@@ -13858,6 +13720,10 @@ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) 
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
@@ -13889,32 +13755,71 @@ var ShopSystem = /*#__PURE__*/function () {
     }
 
     /**
-     * Purchase gem package (mock)
+     * Purchase gem package. Uses Stripe Checkout when configured, otherwise demo grant.
      */
   }, {
     key: "purchasePackage",
-    value: function purchasePackage(packageId) {
-      var pkg = this.items.gemPackages[packageId];
-      if (!pkg) {
-        _Logger["default"].error('ShopSystem', "Package ".concat(packageId, " not found"));
-        return false;
+    value: (function () {
+      var _purchasePackage = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(packageId) {
+        var pkg, status, session, _t;
+        return _regenerator().w(function (_context) {
+          while (1) switch (_context.p = _context.n) {
+            case 0:
+              pkg = this.items.gemPackages[packageId];
+              if (pkg) {
+                _context.n = 1;
+                break;
+              }
+              _Logger["default"].error('ShopSystem', "Package ".concat(packageId, " not found"));
+              return _context.a(2, false);
+            case 1:
+              _Logger["default"].info('ShopSystem', "Initiating purchase: ".concat(pkg.name, " (").concat(pkg.priceDisplay, ")"));
+              _EventBus["default"].emit('shop:purchase-initiated', {
+                packageId: packageId,
+                pkg: pkg
+              });
+              _context.p = 2;
+              _context.n = 3;
+              return _api["default"].paymentStatus();
+            case 3:
+              status = _context.v;
+              if (!(status && status.configured)) {
+                _context.n = 5;
+                break;
+              }
+              _context.n = 4;
+              return _api["default"].createCheckout(packageId);
+            case 4:
+              session = _context.v;
+              if (!(session && session.url)) {
+                _context.n = 5;
+                break;
+              }
+              window.location.href = session.url;
+              return _context.a(2, true);
+            case 5:
+              _context.n = 7;
+              break;
+            case 6:
+              _context.p = 6;
+              _t = _context.v;
+              _Logger["default"].warn('ShopSystem', 'Payment backend unavailable, falling back to demo:', _t.message);
+            case 7:
+              // Demo / not configured: grant immediately (local testing)
+              this.completePurchase(packageId);
+              return _context.a(2, true);
+          }
+        }, _callee, this, [[2, 6]]);
+      }));
+      function purchasePackage(_x) {
+        return _purchasePackage.apply(this, arguments);
       }
-
-      // In real implementation, this would trigger IAP
-      _Logger["default"].info('ShopSystem', "Initiating purchase: ".concat(pkg.name, " (").concat(pkg.priceDisplay, ")"));
-      _EventBus["default"].emit('shop:purchase-initiated', {
-        packageId: packageId,
-        pkg: pkg
-      });
-
-      // For demo, complete immediately
-      this.completePurchase(packageId);
-      return true;
-    }
-
+      return purchasePackage;
+    }()
     /**
      * Complete purchase (called after payment)
      */
+    )
   }, {
     key: "completePurchase",
     value: function completePurchase(packageId) {
@@ -13978,25 +13883,69 @@ var ShopSystem = /*#__PURE__*/function () {
      */
   }, {
     key: "purchaseSpinPackage",
-    value: function purchaseSpinPackage(packageId) {
-      var pkg = this.items.miniGamesPackages[packageId];
-      if (!pkg) {
-        _Logger["default"].error('ShopSystem', "Spin package ".concat(packageId, " not found"));
-        return false;
+    value: function () {
+      var _purchaseSpinPackage = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(packageId) {
+        var pkg, stripeId, status, session, _t2;
+        return _regenerator().w(function (_context2) {
+          while (1) switch (_context2.p = _context2.n) {
+            case 0:
+              pkg = this.items.miniGamesPackages[packageId];
+              if (pkg) {
+                _context2.n = 1;
+                break;
+              }
+              _Logger["default"].error('ShopSystem', "Spin package ".concat(packageId, " not found"));
+              return _context2.a(2, false);
+            case 1:
+              _Logger["default"].info('ShopSystem', "Initiating spin purchase: ".concat(pkg.name, " (").concat(pkg.priceDisplay, ")"));
+              _EventBus["default"].emit('shop:purchase-initiated', {
+                packageId: packageId,
+                pkg: pkg
+              });
+
+              // Only packs with a price mapping go through Stripe; others stay demo
+              stripeId = packageId === 'extraSpins3' ? 'extra_spins_3' : packageId === 'extraSpins10' ? 'extra_spins_10' : null;
+              if (!stripeId) {
+                _context2.n = 7;
+                break;
+              }
+              _context2.p = 2;
+              _context2.n = 3;
+              return _api["default"].paymentStatus();
+            case 3:
+              status = _context2.v;
+              if (!(status && status.configured)) {
+                _context2.n = 5;
+                break;
+              }
+              _context2.n = 4;
+              return _api["default"].createCheckout(stripeId);
+            case 4:
+              session = _context2.v;
+              if (!(session && session.url)) {
+                _context2.n = 5;
+                break;
+              }
+              window.location.href = session.url;
+              return _context2.a(2, true);
+            case 5:
+              _context2.n = 7;
+              break;
+            case 6:
+              _context2.p = 6;
+              _t2 = _context2.v;
+              _Logger["default"].warn('ShopSystem', 'Payment backend unavailable, falling back to demo:', _t2.message);
+            case 7:
+              this.completeSpinPurchase(packageId);
+              return _context2.a(2, true);
+          }
+        }, _callee2, this, [[2, 6]]);
+      }));
+      function purchaseSpinPackage(_x2) {
+        return _purchaseSpinPackage.apply(this, arguments);
       }
-
-      // In real implementation, this would trigger IAP
-      _Logger["default"].info('ShopSystem', "Initiating spin purchase: ".concat(pkg.name, " (").concat(pkg.priceDisplay, ")"));
-      _EventBus["default"].emit('shop:purchase-initiated', {
-        packageId: packageId,
-        pkg: pkg
-      });
-
-      // For demo, complete immediately
-      this.completeSpinPurchase(packageId);
-      return true;
-    }
-
+      return purchaseSpinPackage;
+    }()
     /**
      * Complete spin purchase (called after payment)
      */
@@ -14105,25 +14054,62 @@ var ShopSystem = /*#__PURE__*/function () {
     }
 
     /**
-     * Purchase VIP
+     * Purchase VIP. Uses Stripe Checkout when configured, otherwise demo grant.
      */
   }, {
     key: "purchaseVIP",
-    value: function purchaseVIP() {
-      var vip = this.items.vip;
-      _Logger["default"].info('ShopSystem', "Initiating VIP purchase: ".concat(vip.priceDisplay));
-      _EventBus["default"].emit('shop:vip-initiated', {
-        vip: vip
-      });
-
-      // For demo, activate immediately
-      this.activateVIP();
-      return true;
-    }
-
+    value: (function () {
+      var _purchaseVIP = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+        var vip, status, session, _t3;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.p = _context3.n) {
+            case 0:
+              vip = this.items.vip;
+              _Logger["default"].info('ShopSystem', "Initiating VIP purchase: ".concat(vip.priceDisplay));
+              _EventBus["default"].emit('shop:vip-initiated', {
+                vip: vip
+              });
+              _context3.p = 1;
+              _context3.n = 2;
+              return _api["default"].paymentStatus();
+            case 2:
+              status = _context3.v;
+              if (!(status && status.configured)) {
+                _context3.n = 4;
+                break;
+              }
+              _context3.n = 3;
+              return _api["default"].createCheckout('vip');
+            case 3:
+              session = _context3.v;
+              if (!(session && session.url)) {
+                _context3.n = 4;
+                break;
+              }
+              window.location.href = session.url;
+              return _context3.a(2, true);
+            case 4:
+              _context3.n = 6;
+              break;
+            case 5:
+              _context3.p = 5;
+              _t3 = _context3.v;
+              _Logger["default"].warn('ShopSystem', 'Payment backend unavailable, falling back to demo:', _t3.message);
+            case 6:
+              this.activateVIP();
+              return _context3.a(2, true);
+          }
+        }, _callee3, this, [[1, 5]]);
+      }));
+      function purchaseVIP() {
+        return _purchaseVIP.apply(this, arguments);
+      }
+      return purchaseVIP;
+    }()
     /**
      * Activate VIP
      */
+    )
   }, {
     key: "activateVIP",
     value: function activateVIP() {
@@ -14416,7 +14402,7 @@ var ShopSystem = /*#__PURE__*/function () {
 var shopSystem = new ShopSystem();
 var _default = exports["default"] = shopSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/guardians.js":12,"../data/shop.js":16,"../ui/games/DailySpinGame.js":59,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./GuardianSystem.js":26}],32:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/guardians.js":12,"../data/shop.js":16,"../services/api.js":20,"../ui/games/DailySpinGame.js":64,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26}],31:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14424,6 +14410,7 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports["default"] = void 0;
 var _StateManager = _interopRequireDefault(require("../core/StateManager.js"));
+var _LifecycleManager = _interopRequireDefault(require("../core/LifecycleManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
 var _Formatters = _interopRequireDefault(require("../utils/Formatters.js"));
@@ -14548,9 +14535,9 @@ var StatisticsSystem = /*#__PURE__*/function () {
     value: function startTracking() {
       var _this2 = this;
       // Update play time every minute
-      setInterval(function () {
+      this.playTimeInterval = _LifecycleManager["default"].setInterval(function () {
         _this2.updatePlayTime();
-      }, 60000);
+      }, 60000, 'StatisticsPlayTime');
     }
 
     /**
@@ -14932,7 +14919,7 @@ var StatisticsSystem = /*#__PURE__*/function () {
 var statisticsSystem = new StatisticsSystem();
 var _default = exports["default"] = statisticsSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Formatters.js":63,"../utils/Logger.js":64,"./AchievementSystem.js":21,"./BossSystem.js":24,"./GuardianSystem.js":26,"./StructureSystem.js":33,"./UpgradeSystem.js":36}],33:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"../utils/Logger.js":69,"./AchievementSystem.js":21,"./BossSystem.js":24,"./GuardianSystem.js":26,"./StructureSystem.js":32,"./UpgradeSystem.js":35}],32:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15536,7 +15523,7 @@ var StructureSystem = /*#__PURE__*/function () {
 var structureSystem = new StructureSystem();
 var _default = exports["default"] = structureSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/structures.js":17,"../systems/RealmSystem.js":30,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./GuardianSystem.js":26,"./UpgradeSystem.js":36}],34:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/structures.js":17,"../systems/RealmSystem.js":29,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26,"./UpgradeSystem.js":35}],33:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15546,7 +15533,6 @@ exports["default"] = void 0;
 var _StateManager = _interopRequireDefault(require("../core/StateManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
-var _ResourceManager = _interopRequireDefault(require("../core/ResourceManager.js"));
 var _UpgradeSystem = _interopRequireDefault(require("./UpgradeSystem.js"));
 var _ResourceAPI = _interopRequireDefault(require("../api/ResourceAPI.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
@@ -15676,12 +15662,12 @@ var TutorialSystem = /*#__PURE__*/function () {
         highlight: true,
         onClick: 'click',
         condition: function condition() {
-          return _ResourceAPI["default"].get('gems') >= 100;
+          return _ResourceAPI["default"].get('gems') >= 50;
         }
       }, {
         id: 'summon_guardian',
         title: 'Summon a Guardian',
-        message: 'Use 100 gems to summon your first guardian!',
+        message: 'Use 50 gems to summon your first guardian!',
         target: '#summon-guardian-btn',
         position: 'bottom',
         highlight: true,
@@ -15728,7 +15714,7 @@ var TutorialSystem = /*#__PURE__*/function () {
       }, {
         id: 'ascension_teaser',
         title: 'Ascension (Prestige)',
-        message: 'When you reach 10M lifetime energy, you can ascend for permanent bonuses!',
+        message: 'When you reach 100M lifetime energy, you can ascend for permanent bonuses!',
         target: '#ascension-btn',
         position: 'left',
         highlight: true,
@@ -16115,7 +16101,7 @@ var TutorialSystem = /*#__PURE__*/function () {
 var tutorialSystem = new TutorialSystem();
 var _default = exports["default"] = tutorialSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/ResourceManager.js":6,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./UpgradeSystem.js":36}],35:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],34:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16126,7 +16112,7 @@ var _config = _interopRequireDefault(require("../config.js"));
 var _StateManager = _interopRequireDefault(require("../core/StateManager.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
-var _ResourceManager = _interopRequireDefault(require("../core/ResourceManager.js"));
+var _LifecycleManager = _interopRequireDefault(require("../core/LifecycleManager.js"));
 var _UpgradeSystem = _interopRequireDefault(require("./UpgradeSystem.js"));
 var _ResourceAPI = _interopRequireDefault(require("../api/ResourceAPI.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
@@ -16639,7 +16625,7 @@ var UpgradeQueueSystem = /*#__PURE__*/function () {
     value: function startQueueProcessor() {
       var _this2 = this;
       // Process every second
-      this.processorInterval = _ResourceManager["default"].setInterval(function () {
+      this.processorInterval = _LifecycleManager["default"].setInterval(function () {
         _this2.processQueue();
       }, 1000, 'UpgradeQueueProcessor');
     }
@@ -16648,7 +16634,7 @@ var UpgradeQueueSystem = /*#__PURE__*/function () {
 var upgradeQueueSystem = new UpgradeQueueSystem();
 var _default = exports["default"] = upgradeQueueSystem;
 
-},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/ResourceManager.js":6,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./UpgradeSystem.js":36}],36:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../config.js":3,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeSystem.js":35}],35:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17276,7 +17262,7 @@ var UpgradeSystem = /*#__PURE__*/function () {
 var upgradeSystem = new UpgradeSystem();
 var _default = exports["default"] = upgradeSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/upgrades.js":18,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./UpgradeQueueSystem.js":35}],37:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../data/upgrades.js":18,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./UpgradeQueueSystem.js":34}],36:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17481,13 +17467,10 @@ var AchievementsUI = /*#__PURE__*/function () {
       });
     }
   }]);
-}(); // Global claim function
-window.claimAchievement = function (key) {
-  _AchievementSystem["default"].claim(key);
-};
+}();
 var _default = exports["default"] = AchievementsUI;
 
-},{"../core/StateManager.js":8,"../data/achievements.js":10,"../systems/AchievementSystem.js":21,"../utils/EventBus.js":62,"./MiniGameStatsUI.js":46}],38:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../data/achievements.js":10,"../systems/AchievementSystem.js":21,"../utils/EventBus.js":67,"./MiniGameStatsUI.js":45}],37:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17496,19 +17479,17 @@ Object.defineProperty(exports, "__esModule", {
 exports["default"] = void 0;
 var _api = _interopRequireDefault(require("../services/api.js"));
 var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
-var _StateManager = _interopRequireDefault(require("../core/StateManager.js"));
-var _Formatters = _interopRequireDefault(require("../utils/Formatters.js"));
-var _socket = require("socket.io-client");
 var _AuthManager = _interopRequireDefault(require("../api/AuthManager.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
+var _PersistenceManager = _interopRequireDefault(require("../core/PersistenceManager.js"));
+var _socket = require("socket.io-client");
+var _GuardianList = require("./arena/GuardianList.js");
+var _BattlePanel = require("./arena/BattlePanel.js");
+var _BattleResult = require("./arena/BattleResult.js");
+var _Leaderboard = require("./arena/Leaderboard.js");
+var _BattleHistory = require("./arena/BattleHistory.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -17516,14 +17497,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function escapeHtml(str) {
-  var div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
 var SOCKET_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3000' : 'https://familyhub.go.ro';
 var ArenaUI = /*#__PURE__*/function () {
   function ArenaUI(containerId) {
@@ -17542,15 +17517,12 @@ var ArenaUI = /*#__PURE__*/function () {
     this.pveCooldown = 0;
     this.pvpCooldown = 0;
     this.cooldownTimer = null;
-    this.autoSaveTimer = null;
     this.socket = null;
     this.selectedGuardianIds = new Set();
-    this.guardianDetails = null;
     this.loginOnly = false;
     _EventBus["default"].on('auth:stateChanged', function (_ref) {
       var state = _ref.state;
       if (state === 'UNAUTHENTICATED') {
-        _this.stopAutoSave();
         _this.disconnectSocket();
         if (_this.cooldownTimer) {
           clearInterval(_this.cooldownTimer);
@@ -17623,144 +17595,25 @@ var ArenaUI = /*#__PURE__*/function () {
     key: "autoLoadCloud",
     value: function () {
       var _autoLoadCloud = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-        var data, _t;
+        var ok;
         return _regenerator().w(function (_context) {
-          while (1) switch (_context.p = _context.n) {
+          while (1) switch (_context.n) {
             case 0:
-              _context.p = 0;
               _context.n = 1;
-              return _api["default"].loadCloud();
+              return _PersistenceManager["default"].loadCloud();
             case 1:
-              data = _context.v;
-              if (data.state) {
-                _StateManager["default"].dispatch({
-                  type: 'LOAD_STATE',
-                  payload: {
-                    state: data.state
-                  }
-                });
-                _EventBus["default"].emit('cloud:loaded');
-                this.showNotification('☁️ Cloud save loaded', 'info');
-              }
-              _context.n = 3;
-              break;
+              ok = _context.v;
+              if (ok) this.showNotification('☁️ Cloud save loaded', 'info');
             case 2:
-              _context.p = 2;
-              _t = _context.v;
-              _Logger["default"].warn('[ArenaUI] autoLoadCloud failed:', _t.message);
-            case 3:
               return _context.a(2);
           }
-        }, _callee, this, [[0, 2]]);
+        }, _callee, this);
       }));
       function autoLoadCloud() {
         return _autoLoadCloud.apply(this, arguments);
       }
       return autoLoadCloud;
     }()
-  }, {
-    key: "autoSave",
-    value: function () {
-      var _autoSave = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
-        var state, payload, trimmed, _t2;
-        return _regenerator().w(function (_context2) {
-          while (1) switch (_context2.p = _context2.n) {
-            case 0:
-              if (_AuthManager["default"].getToken()) {
-                _context2.n = 1;
-                break;
-              }
-              return _context2.a(2);
-            case 1:
-              _context2.p = 1;
-              state = _StateManager["default"].getState();
-              payload = JSON.stringify(state);
-              if (!(payload.length > 900000)) {
-                _context2.n = 3;
-                break;
-              }
-              trimmed = {
-                resources: state.resources,
-                stats: state.stats,
-                structures: state.structures,
-                upgrades: state.upgrades,
-                guardians: state.guardians
-              };
-              _context2.n = 2;
-              return _api["default"].saveCloud(trimmed);
-            case 2:
-              _context2.n = 4;
-              break;
-            case 3:
-              _context2.n = 4;
-              return _api["default"].saveCloud(state);
-            case 4:
-              _context2.n = 6;
-              break;
-            case 5:
-              _context2.p = 5;
-              _t2 = _context2.v;
-              if (_t2.status !== 401) _Logger["default"].warn('[ArenaUI] autoSave failed:', _t2.message);
-            case 6:
-              return _context2.a(2);
-          }
-        }, _callee2, null, [[1, 5]]);
-      }));
-      function autoSave() {
-        return _autoSave.apply(this, arguments);
-      }
-      return autoSave;
-    }()
-  }, {
-    key: "startAutoSave",
-    value: function startAutoSave() {
-      var _this3 = this;
-      this.stopAutoSave();
-      this.autoSaveTimer = setInterval(function () {
-        return _this3.autoSave();
-      }, 30000);
-    }
-  }, {
-    key: "stopAutoSave",
-    value: function stopAutoSave() {
-      if (this.autoSaveTimer) {
-        clearInterval(this.autoSaveTimer);
-        this.autoSaveTimer = null;
-      }
-    }
-  }, {
-    key: "startCooldownTimer",
-    value: function startCooldownTimer() {
-      var _this4 = this;
-      if (this.cooldownTimer) clearInterval(this.cooldownTimer);
-      this.cooldownTimer = setInterval(function () {
-        var pveBtn = document.getElementById('arena-pve-btn');
-        var pvpBtn = document.getElementById('arena-pvp-btn');
-        var updated = false;
-        if (_this4.pveCooldown > 0) {
-          _this4.pveCooldown--;
-          if (pveBtn) pveBtn.textContent = "\u23F3 ".concat(_this4.pveCooldown, "s");
-          updated = true;
-        } else if (pveBtn) {
-          pveBtn.textContent = '⚔️ Train (PvE)';
-          pveBtn.disabled = false;
-          pveBtn.classList.remove('btn-disabled');
-        }
-        if (_this4.pvpCooldown > 0) {
-          _this4.pvpCooldown--;
-          if (pvpBtn) pvpBtn.textContent = "\u23F3 ".concat(_this4.pvpCooldown, "s");
-          updated = true;
-        } else if (pvpBtn) {
-          pvpBtn.textContent = '🔥 Find Opponent (PvP)';
-          pvpBtn.disabled = false;
-          pvpBtn.classList.remove('btn-disabled');
-        }
-        if (!updated) {
-          clearInterval(_this4.cooldownTimer);
-          _this4.cooldownTimer = null;
-        }
-      }, 1000);
-    }
   }, {
     key: "render",
     value: function render() {
@@ -17771,18 +17624,18 @@ var ArenaUI = /*#__PURE__*/function () {
   }, {
     key: "autoGuest",
     value: function () {
-      var _autoGuest = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
-        var data, _t3;
-        return _regenerator().w(function (_context3) {
-          while (1) switch (_context3.p = _context3.n) {
+      var _autoGuest = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+        var data, _t;
+        return _regenerator().w(function (_context2) {
+          while (1) switch (_context2.p = _context2.n) {
             case 0:
               this.connecting = true;
               this.container.innerHTML = "\n      <div class=\"arena-container\">\n        <div class=\"arena-connecting\">\n          <div class=\"loading-spinner\"></div>\n          <p>Connecting to Arena...</p>\n        </div>\n      </div>\n    ";
-              _context3.p = 1;
-              _context3.n = 2;
+              _context2.p = 1;
+              _context2.n = 2;
               return _AuthManager["default"].guest();
             case 2:
-              data = _context3.v;
+              data = _context2.v;
               if (data.user) {
                 this.energy = data.user.energy || 0;
                 this.gems = data.user.gems || 0;
@@ -17790,21 +17643,21 @@ var ArenaUI = /*#__PURE__*/function () {
               this.connecting = false;
               this.connectSocket();
               this.render();
-              _context3.n = 3;
+              _context2.n = 3;
               return this.autoLoadCloud();
             case 3:
-              _context3.n = 5;
+              _context2.n = 5;
               break;
             case 4:
-              _context3.p = 4;
-              _t3 = _context3.v;
+              _context2.p = 4;
+              _t = _context2.v;
               this.connecting = false;
-              this.container.innerHTML = "\n        <div class=\"arena-container\">\n          ".concat(this.renderLogin(), "\n          <p class=\"arena-error\">Could not connect. Try again.</p>\n        </div>\n      ");
+              this.container.innerHTML = "<div class=\"arena-container\">".concat(this.renderLogin(), "<p class=\"arena-error\">Could not connect. Try again.</p></div>");
               this.bindEvents();
             case 5:
-              return _context3.a(2);
+              return _context2.a(2);
           }
-        }, _callee3, this, [[1, 4]]);
+        }, _callee2, this, [[1, 4]]);
       }));
       function autoGuest() {
         return _autoGuest.apply(this, arguments);
@@ -17814,19 +17667,19 @@ var ArenaUI = /*#__PURE__*/function () {
   }, {
     key: "renderConnecting",
     value: function renderConnecting() {
-      return "\n      <div class=\"arena-connecting\">\n        <div class=\"loading-spinner\"></div>\n        <p>Connecting to Arena...</p>\n      </div>\n    ";
+      return "<div class=\"arena-connecting\"><div class=\"loading-spinner\"></div><p>Connecting to Arena...</p></div>";
     }
   }, {
     key: "renderLogin",
     value: function renderLogin() {
       var loginOnly = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
-      return "\n      <div class=\"arena-header\">\n        <h2>\u2694\uFE0F Arena</h2>\n        <p>Battle other players with your guardians!</p>\n      </div>\n      <div class=\"arena-login\">\n        ".concat(!loginOnly ? "\n        <div class=\"arena-login-tabs\">\n          <button class=\"arena-auth-btn active\" data-auth=\"login\">Login</button>\n          <button class=\"arena-auth-btn\" data-auth=\"register\">Register</button>\n        </div>\n        " : '', "\n        <form id=\"arena-auth-form\">\n          <input type=\"text\" id=\"arena-username\" placeholder=\"Username\" required autocomplete=\"username\">\n          <input type=\"email\" id=\"arena-email\" placeholder=\"Email (only for register)\" style=\"display:").concat(loginOnly ? 'none' : 'none', "\" autocomplete=\"email\">\n          <input type=\"password\" id=\"arena-password\" placeholder=\"Password\" required autocomplete=\"current-password\">\n          <button type=\"submit\" class=\"btn btn-primary btn-large\">Connect</button>\n        </form>\n        <p class=\"arena-error\" id=\"arena-error\"></p>\n        ").concat(!loginOnly ? "\n        <div class=\"arena-guest-option\">\n          <hr style=\"border-color:#30363d;margin:16px 0\">\n          <button class=\"btn btn-secondary btn-large\" id=\"arena-guest-btn\">\uD83D\uDC64 Continue as Guest</button>\n        </div>\n        " : '<p style="margin-top:16px;text-align:center"><button class="btn btn-secondary" id="arena-back-to-guest">← Back</button></p>', "\n      </div>\n    ");
+      return "\n      <div class=\"arena-header\">\n        <h2>\u2694\uFE0F Arena</h2>\n        <p>Battle other players with your guardians!</p>\n      </div>\n      <div class=\"arena-login\">\n        ".concat(!loginOnly ? "<div class=\"arena-login-tabs\">\n          <button class=\"arena-auth-btn active\" data-auth=\"login\">Login</button>\n          <button class=\"arena-auth-btn\" data-auth=\"register\">Register</button>\n        </div>" : '', "\n        <form id=\"arena-auth-form\">\n          <input type=\"text\" id=\"arena-username\" placeholder=\"Username\" required autocomplete=\"username\">\n          <input type=\"email\" id=\"arena-email\" placeholder=\"Email (only for register)\" style=\"display:").concat(loginOnly ? 'none' : 'none', "\" autocomplete=\"email\">\n          <input type=\"password\" id=\"arena-password\" placeholder=\"Password\" required autocomplete=\"current-password\">\n          <button type=\"submit\" class=\"btn btn-primary btn-large\">Connect</button>\n        </form>\n        <p class=\"arena-error\" id=\"arena-error\"></p>\n        ").concat(!loginOnly ? "<div class=\"arena-guest-option\">\n          <hr style=\"border-color:#30363d;margin:16px 0\">\n          <button class=\"btn btn-secondary btn-large\" id=\"arena-guest-btn\">\uD83D\uDC64 Continue as Guest</button>\n        </div>" : '<p style="margin-top:16px;text-align:center"><button class="btn btn-secondary" id="arena-back-to-guest">← Back</button></p>', "\n      </div>\n    ");
     }
   }, {
     key: "renderDashboard",
     value: function renderDashboard() {
       var guest = _AuthManager["default"].isGuest();
-      return "\n      <div class=\"arena-header\">\n        <h2>\u2694\uFE0F Arena ".concat(guest ? '<span class="arena-guest-badge">GUEST</span>' : '', "</h2>\n        <div class=\"arena-header-actions\">\n          <span id=\"arena-gems-display\" class=\"arena-gems\">\uD83D\uDC8E ").concat(this.gems.toLocaleString(), "</span>\n          <span id=\"arena-energy-display\" class=\"arena-energy\">\u26A1 ").concat(this.energy.toLocaleString(), "</span>\n          <span id=\"arena-username-display\"></span>\n          ").concat(guest ? '<button class="btn btn-small btn-primary" id="arena-register-btn">🔑 Login</button>' : '<button class="btn btn-small btn-danger" id="arena-logout">Logout</button>', "\n          <button class=\"btn btn-small btn-secondary\" id=\"arena-save-cloud\">\u2601\uFE0F Save</button>\n          <button class=\"btn btn-small btn-secondary\" id=\"arena-load-cloud\">\u2601\uFE0F Load</button>\n        </div>\n      </div>\n      ").concat(guest ? '<div class="arena-guest-banner">🔓 Guest mode — <button class="btn btn-small btn-primary" id="arena-register-btn-banner">Register</button> to save your progress permanently!</div>' : '', "\n      <div class=\"arena-dashboard\">\n        <div class=\"arena-section\" id=\"arena-guardians-section\">\n          <div class=\"arena-section-header\">\n            <h3>\uD83D\uDEE1\uFE0F My Guardians</h3>\n            <button class=\"btn btn-primary\" id=\"arena-summon-btn\">\u2728 Summon (\uD83D\uDC8E").concat(ArenaUI.SUMMON_COST, ")</button>\n          </div>\n          ").concat(this.gems < ArenaUI.SUMMON_COST ? '<p class="arena-insufficient" id="arena-summon-warning">💎 Insufficient gems! Complete quests or win battles to earn more.</p>' : '', "\n          <div id=\"arena-guardians-list\" class=\"arena-guardians-list\">\n            <p class=\"arena-loading\">Loading guardians...</p>\n          </div>\n        </div>\n        <div class=\"arena-section\" id=\"arena-battle-section\">\n          <div class=\"arena-section-header\">\n            <h3>\u2694\uFE0F Battle</h3>\n          </div>\n          <div class=\"arena-battle-actions\">\n            <button class=\"btn btn-success\" id=\"arena-pve-btn\">\u2694\uFE0F Train (PvE)</button>\n            <button class=\"btn btn-danger\" id=\"arena-pvp-btn\">\uD83D\uDD25 Find Opponent (PvP)</button>\n          </div>\n          <div id=\"arena-battle-result\"></div>\n          <div id=\"arena-opponents-list\"></div>\n        </div>\n        <div class=\"arena-section\" id=\"arena-history-section\">\n          <div class=\"arena-section-header\">\n            <h3>\uD83D\uDCDC Battle History</h3>\n            <button class=\"btn btn-small btn-secondary\" id=\"arena-history-toggle\">Show</button>\n          </div>\n          <div id=\"arena-history-list\" style=\"display:none\">\n            <p class=\"arena-loading\">Loading history...</p>\n          </div>\n        </div>\n        <div class=\"arena-section\" id=\"arena-leaderboard-section\">\n          <div class=\"arena-section-header\">\n            <h3>\uD83C\uDFC6 Leaderboard</h3>\n            <span id=\"arena-my-rank\"></span>\n          </div>\n          <div id=\"arena-leaderboard-list\" class=\"arena-leaderboard-list\">\n            <p class=\"arena-loading\">Loading leaderboard...</p>\n          </div>\n        </div>\n      </div>\n    ");
+      return "\n      <div class=\"arena-header\">\n        <h2>\u2694\uFE0F Arena ".concat(guest ? '<span class="arena-guest-badge">GUEST</span>' : '', "</h2>\n        <div class=\"arena-header-actions\">\n          <span id=\"arena-gems-display\" class=\"arena-gems\">\uD83D\uDC8E ").concat(this.gems.toLocaleString(), "</span>\n          <span id=\"arena-energy-display\" class=\"arena-energy\">\u26A1 ").concat(this.energy.toLocaleString(), "</span>\n          <span id=\"arena-username-display\"></span>\n          ").concat(guest ? '<button class="btn btn-small btn-primary" id="arena-register-btn">🔑 Login</button>' : '<button class="btn btn-small btn-danger" id="arena-logout">Logout</button>', "\n          <button class=\"btn btn-small btn-secondary\" id=\"arena-save-cloud\">\u2601\uFE0F Save</button>\n          <button class=\"btn btn-small btn-secondary\" id=\"arena-load-cloud\">\u2601\uFE0F Load</button>\n        </div>\n      </div>\n      ").concat(guest ? '<div class="arena-guest-banner">🔓 Guest mode — <button class="btn btn-small btn-primary" id="arena-register-btn-banner">Register</button> to save your progress permanently!</div>' : '', "\n      <div class=\"arena-dashboard\">\n        ").concat((0, _GuardianList.renderGuardianSection)(this.gems), "\n        ").concat((0, _BattlePanel.renderBattlePanel)(), "\n        ").concat((0, _BattleHistory.renderBattleHistory)(), "\n        ").concat((0, _Leaderboard.renderLeaderboard)(), "\n      </div>\n    ");
     }
   }, {
     key: "bindEvents",
@@ -17843,7 +17696,7 @@ var ArenaUI = /*#__PURE__*/function () {
     key: "bindAuthEvents",
     value: function bindAuthEvents() {
       var _document$getElementB,
-        _this5 = this,
+        _this3 = this,
         _document$getElementB2;
       var tabs = this.container.querySelectorAll('.arena-auth-btn');
       var emailField = document.getElementById('arena-email');
@@ -17857,62 +17710,62 @@ var ArenaUI = /*#__PURE__*/function () {
         });
       });
       (_document$getElementB = document.getElementById('arena-guest-btn')) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener('click', function () {
-        _this5.loginOnly = false;
-        _this5.autoGuest();
+        _this3.loginOnly = false;
+        _this3.autoGuest();
       });
       (_document$getElementB2 = document.getElementById('arena-back-to-guest')) === null || _document$getElementB2 === void 0 || _document$getElementB2.addEventListener('click', function () {
-        _this5.loginOnly = false;
-        _this5.render();
+        _this3.loginOnly = false;
+        _this3.render();
       });
       document.getElementById('arena-auth-form').addEventListener('submit', /*#__PURE__*/function () {
-        var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(e) {
-          var username, password, errorEl, active, data, email, _t4;
-          return _regenerator().w(function (_context4) {
-            while (1) switch (_context4.p = _context4.n) {
+        var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
+          var username, password, errorEl, active, data, email, _t2;
+          return _regenerator().w(function (_context3) {
+            while (1) switch (_context3.p = _context3.n) {
               case 0:
                 e.preventDefault();
                 username = document.getElementById('arena-username').value;
                 password = document.getElementById('arena-password').value;
                 errorEl = document.getElementById('arena-error');
-                active = _this5.container.querySelector('.arena-auth-btn.active');
-                _context4.p = 1;
+                active = _this3.container.querySelector('.arena-auth-btn.active');
+                _context3.p = 1;
                 if (!(active && active.dataset.auth === 'register')) {
-                  _context4.n = 3;
+                  _context3.n = 3;
                   break;
                 }
                 email = document.getElementById('arena-email').value;
-                _context4.n = 2;
+                _context3.n = 2;
                 return _AuthManager["default"].register(username, email, password);
               case 2:
-                data = _context4.v;
-                _context4.n = 5;
+                data = _context3.v;
+                _context3.n = 5;
                 break;
               case 3:
-                _context4.n = 4;
+                _context3.n = 4;
                 return _AuthManager["default"].login(username, password);
               case 4:
-                data = _context4.v;
+                data = _context3.v;
               case 5:
-                _this5.loginOnly = false;
+                _this3.loginOnly = false;
                 if (data.user) {
-                  _this5.energy = data.user.energy || 0;
-                  _this5.gems = data.user.gems || 0;
+                  _this3.energy = data.user.energy || 0;
+                  _this3.gems = data.user.gems || 0;
                 }
-                _this5.connectSocket();
-                _this5.render();
-                _context4.n = 6;
-                return _this5.autoLoadCloud();
+                _this3.connectSocket();
+                _this3.render();
+                _context3.n = 6;
+                return _this3.autoLoadCloud();
               case 6:
-                _context4.n = 8;
+                _context3.n = 8;
                 break;
               case 7:
-                _context4.p = 7;
-                _t4 = _context4.v;
-                errorEl.textContent = _t4.message;
+                _context3.p = 7;
+                _t2 = _context3.v;
+                errorEl.textContent = _t2.message;
               case 8:
-                return _context4.a(2);
+                return _context3.a(2);
             }
-          }, _callee4, null, [[1, 7]]);
+          }, _callee3, null, [[1, 7]]);
         }));
         return function (_x) {
           return _ref2.apply(this, arguments);
@@ -17924,262 +17777,114 @@ var ArenaUI = /*#__PURE__*/function () {
     value: function bindDashboardEvents() {
       var _document$getElementB3,
         _document$getElementB4,
-        _this6 = this,
+        _this4 = this,
         _document$getElementB5,
         _document$getElementB6,
-        _document$getElementB7,
-        _document$getElementB8,
-        _document$getElementB9,
-        _document$getElementB0,
-        _document$getElementB1;
+        _document$getElementB7;
       (_document$getElementB3 = document.getElementById('arena-logout')) === null || _document$getElementB3 === void 0 || _document$getElementB3.addEventListener('click', function () {
         _AuthManager["default"].logout();
       });
       (_document$getElementB4 = document.getElementById('arena-register-btn')) === null || _document$getElementB4 === void 0 || _document$getElementB4.addEventListener('click', function () {
         _AuthManager["default"].logout();
-        _this6.loginOnly = true;
-        _this6.render();
+        _this4.loginOnly = true;
+        _this4.render();
       });
       (_document$getElementB5 = document.getElementById('arena-register-btn-banner')) === null || _document$getElementB5 === void 0 || _document$getElementB5.addEventListener('click', function () {
-        return _this6.showRegisterForm();
+        return _this4.showRegisterForm();
       });
-      this.updateSummonButton();
-      (_document$getElementB6 = document.getElementById('arena-summon-btn')) === null || _document$getElementB6 === void 0 || _document$getElementB6.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
-        var result, _t5;
+      (_document$getElementB6 = document.getElementById('arena-save-cloud')) === null || _document$getElementB6 === void 0 || _document$getElementB6.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+        var _t3;
+        return _regenerator().w(function (_context4) {
+          while (1) switch (_context4.p = _context4.n) {
+            case 0:
+              _context4.p = 0;
+              _context4.n = 1;
+              return _PersistenceManager["default"].saveCloud();
+            case 1:
+              _this4.showNotification('Game saved to cloud!', 'success');
+              _context4.n = 3;
+              break;
+            case 2:
+              _context4.p = 2;
+              _t3 = _context4.v;
+              _this4.showNotification(_t3.message, 'warning');
+            case 3:
+              return _context4.a(2);
+          }
+        }, _callee4, null, [[0, 2]]);
+      })));
+      (_document$getElementB7 = document.getElementById('arena-load-cloud')) === null || _document$getElementB7 === void 0 || _document$getElementB7.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
+        var ok, _t4;
         return _regenerator().w(function (_context5) {
           while (1) switch (_context5.p = _context5.n) {
             case 0:
               _context5.p = 0;
               _context5.n = 1;
-              return _api["default"].summonGuardian();
+              return _PersistenceManager["default"].loadCloud();
             case 1:
-              result = _context5.v;
-              _this6.gems = result.gems;
-              _this6.updateResourceDisplay();
-              _this6.showNotification("\u2728 Summoned ".concat(result.guardian.name, " (").concat(result.guardian.rarity, ")"), 'success');
-              _this6.loadGuardians();
+              ok = _context5.v;
+              if (ok) _this4.showNotification('Game loaded from cloud!', 'success');
               _context5.n = 3;
               break;
             case 2:
               _context5.p = 2;
-              _t5 = _context5.v;
-              _this6.showNotification(_t5.message, 'warning');
+              _t4 = _context5.v;
+              _this4.showNotification(_t4.message, 'warning');
             case 3:
               return _context5.a(2);
           }
         }, _callee5, null, [[0, 2]]);
       })));
-      (_document$getElementB7 = document.getElementById('arena-pve-btn')) === null || _document$getElementB7 === void 0 || _document$getElementB7.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
-        var selected, btn, result, _err$data, _t6;
-        return _regenerator().w(function (_context6) {
-          while (1) switch (_context6.p = _context6.n) {
-            case 0:
-              selected = _this6.getSelectedGuardianIds();
-              if (!(selected.length === 0)) {
-                _context6.n = 1;
-                break;
-              }
-              return _context6.a(2, _this6.showNotification('Select at least one guardian', 'warning'));
-            case 1:
-              btn = document.getElementById('arena-pve-btn');
-              btn.disabled = true;
-              btn.classList.add('btn-disabled');
-              _context6.p = 2;
-              _context6.n = 3;
-              return _api["default"].battlePvE(selected);
-            case 3:
-              result = _context6.v;
-              if (result.cooldown) _this6.pveCooldown = result.cooldown;
-              if (result.gems != null) _this6.gems = result.gems;
-              if (result.energy != null) _this6.energy = result.energy;
-              _this6.updateResourceDisplay();
-              _this6.showBattleResult(result);
-              if (result.guardians) {
-                result.guardians.forEach(function (updated) {
-                  var idx = _this6.guardians.findIndex(function (g) {
-                    return g.id === updated.id;
-                  });
-                  if (idx !== -1) Object.assign(_this6.guardians[idx], updated);
-                });
-              }
-              _this6.renderGuardians();
-              _this6.loadLeaderboard();
-              _this6.startCooldownTimer();
-              _context6.n = 5;
-              break;
-            case 4:
-              _context6.p = 4;
-              _t6 = _context6.v;
-              btn.disabled = false;
-              btn.classList.remove('btn-disabled');
-              if ((_err$data = _t6.data) !== null && _err$data !== void 0 && _err$data.cooldown) {
-                _this6.pveCooldown = _t6.data.cooldown;
-                _this6.startCooldownTimer();
-              }
-              _this6.showNotification(_t6.message, 'warning');
-            case 5:
-              return _context6.a(2);
-          }
-        }, _callee6, null, [[2, 4]]);
-      })));
-      (_document$getElementB8 = document.getElementById('arena-pvp-btn')) === null || _document$getElementB8 === void 0 || _document$getElementB8.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
-        var selected, opponents, _t7;
-        return _regenerator().w(function (_context7) {
-          while (1) switch (_context7.p = _context7.n) {
-            case 0:
-              selected = _this6.getSelectedGuardianIds();
-              if (!(selected.length === 0)) {
-                _context7.n = 1;
-                break;
-              }
-              return _context7.a(2, _this6.showNotification('Select at least one guardian', 'warning'));
-            case 1:
-              _context7.p = 1;
-              _this6.showNotification('Searching for opponent...', 'info');
-              _context7.n = 2;
-              return _api["default"].getOpponents();
-            case 2:
-              opponents = _context7.v;
-              _this6.renderOpponents(opponents, selected);
-              _context7.n = 4;
-              break;
-            case 3:
-              _context7.p = 3;
-              _t7 = _context7.v;
-              _this6.showNotification(_t7.message, 'warning');
-            case 4:
-              return _context7.a(2);
-          }
-        }, _callee7, null, [[1, 3]]);
-      })));
-      (_document$getElementB9 = document.getElementById('arena-history-toggle')) === null || _document$getElementB9 === void 0 || _document$getElementB9.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {
-        var list, btn;
-        return _regenerator().w(function (_context8) {
-          while (1) switch (_context8.n) {
-            case 0:
-              list = document.getElementById('arena-history-list');
-              btn = document.getElementById('arena-history-toggle');
-              if (!(list.style.display === 'none')) {
-                _context8.n = 2;
-                break;
-              }
-              list.style.display = 'block';
-              btn.textContent = 'Hide';
-              _context8.n = 1;
-              return _this6.loadBattleHistory();
-            case 1:
-              _context8.n = 3;
-              break;
-            case 2:
-              list.style.display = 'none';
-              btn.textContent = 'Show';
-            case 3:
-              return _context8.a(2);
-          }
-        }, _callee8);
-      })));
-      (_document$getElementB0 = document.getElementById('arena-save-cloud')) === null || _document$getElementB0 === void 0 || _document$getElementB0.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee9() {
-        var state, _t8;
-        return _regenerator().w(function (_context9) {
-          while (1) switch (_context9.p = _context9.n) {
-            case 0:
-              _context9.p = 0;
-              state = _StateManager["default"].getState();
-              _context9.n = 1;
-              return _api["default"].saveCloud(state);
-            case 1:
-              _this6.showNotification('Game saved to cloud!', 'success');
-              _context9.n = 3;
-              break;
-            case 2:
-              _context9.p = 2;
-              _t8 = _context9.v;
-              _this6.showNotification(_t8.message, 'warning');
-            case 3:
-              return _context9.a(2);
-          }
-        }, _callee9, null, [[0, 2]]);
-      })));
-      (_document$getElementB1 = document.getElementById('arena-load-cloud')) === null || _document$getElementB1 === void 0 || _document$getElementB1.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee0() {
-        var data, _t9;
-        return _regenerator().w(function (_context0) {
-          while (1) switch (_context0.p = _context0.n) {
-            case 0:
-              _context0.p = 0;
-              _context0.n = 1;
-              return _api["default"].loadCloud();
-            case 1:
-              data = _context0.v;
-              if (data.state) {
-                _StateManager["default"].dispatch({
-                  type: 'LOAD_STATE',
-                  payload: {
-                    state: data.state
-                  }
-                });
-                _this6.showNotification('Game loaded from cloud!', 'success');
-              }
-              _context0.n = 3;
-              break;
-            case 2:
-              _context0.p = 2;
-              _t9 = _context0.v;
-              _this6.showNotification(_t9.message, 'warning');
-            case 3:
-              return _context0.a(2);
-          }
-        }, _callee0, null, [[0, 2]]);
-      })));
+      (0, _GuardianList.bindGuardianEvents)(this);
+      (0, _BattlePanel.bindBattleEvents)(this);
+      (0, _BattleHistory.bindBattleHistoryEvents)();
+      (0, _GuardianList.updateSummonButton)(this.gems);
     }
   }, {
     key: "loadDashboard",
     value: function () {
-      var _loadDashboard = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee1() {
-        var user, _user, _t0, _t1;
-        return _regenerator().w(function (_context1) {
-          while (1) switch (_context1.p = _context1.n) {
+      var _loadDashboard = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
+        var user, _user, _t5, _t6;
+        return _regenerator().w(function (_context6) {
+          while (1) switch (_context6.p = _context6.n) {
             case 0:
               this.connectSocket();
-              this.startAutoSave();
-              _context1.p = 1;
+              _context6.p = 1;
               user = _AuthManager["default"].getUser();
-              if (user) {
-                document.getElementById('arena-username-display').textContent = "\uD83D\uDC64 ".concat(user.username);
-              }
-              _context1.n = 3;
+              if (user) document.getElementById('arena-username-display').textContent = "\uD83D\uDC64 ".concat(user.username);
+              _context6.n = 3;
               break;
             case 2:
-              _context1.p = 2;
-              _t0 = _context1.v;
+              _context6.p = 2;
+              _t5 = _context6.v;
               _AuthManager["default"].logout();
-              return _context1.a(2);
+              return _context6.a(2);
             case 3:
-              _context1.p = 3;
-              _context1.n = 4;
+              _context6.p = 3;
+              _context6.n = 4;
               return _api["default"].getUser();
             case 4:
-              _user = _context1.v;
+              _user = _context6.v;
               this.energy = _user.energy || 0;
               this.gems = _user.gems || 0;
-              this.updateResourceDisplay();
-              _context1.n = 6;
+              _context6.n = 6;
               break;
             case 5:
-              _context1.p = 5;
-              _t1 = _context1.v;
-              if (!(_t1.status === 401)) {
-                _context1.n = 6;
+              _context6.p = 5;
+              _t6 = _context6.v;
+              if (!(_t6.status === 401)) {
+                _context6.n = 6;
                 break;
               }
               _AuthManager["default"].logout();
-              return _context1.a(2);
+              return _context6.a(2);
             case 6:
-              _context1.n = 7;
-              return Promise.all([this.loadGuardians(), this.loadLeaderboard()]);
+              _context6.n = 7;
+              return Promise.all([(0, _GuardianList.loadGuardians)(this), (0, _Leaderboard.loadLeaderboard)()]);
             case 7:
-              return _context1.a(2);
+              return _context6.a(2);
           }
-        }, _callee1, this, [[3, 5], [1, 2]]);
+        }, _callee6, this, [[3, 5], [1, 2]]);
       }));
       function loadDashboard() {
         return _loadDashboard.apply(this, arguments);
@@ -18187,263 +17892,34 @@ var ArenaUI = /*#__PURE__*/function () {
       return loadDashboard;
     }()
   }, {
-    key: "updateResourceDisplay",
-    value: function updateResourceDisplay() {
-      var energyEl = document.getElementById('arena-energy-display');
-      if (energyEl) energyEl.textContent = "\u26A1 ".concat(this.energy.toLocaleString());
-      var gemsEl = document.getElementById('arena-gems-display');
-      if (gemsEl) gemsEl.textContent = "\uD83D\uDC8E ".concat(this.gems.toLocaleString());
-      this.updateSummonButton();
-    }
-  }, {
-    key: "updateSummonButton",
-    value: function updateSummonButton() {
-      var btn = document.getElementById('arena-summon-btn');
-      var warn = document.getElementById('arena-summon-warning');
-      if (!btn) return;
-      var canAfford = this.gems >= ArenaUI.SUMMON_COST;
-      if (canAfford) {
-        btn.disabled = false;
-        btn.classList.remove('btn-disabled');
-        if (warn) warn.style.display = 'none';
-      } else {
-        btn.disabled = true;
-        btn.classList.add('btn-disabled');
-        if (warn) warn.style.display = 'block';
+    key: "onBattleResult",
+    value: function onBattleResult(result, type) {
+      var _this5 = this;
+      if (result.cooldown) {
+        if (type === 'pve') this.pveCooldown = result.cooldown;else this.pvpCooldown = result.cooldown;
       }
-    }
-  }, {
-    key: "loadGuardians",
-    value: function () {
-      var _loadGuardians = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee10() {
-        var _t10;
-        return _regenerator().w(function (_context10) {
-          while (1) switch (_context10.p = _context10.n) {
-            case 0:
-              _context10.p = 0;
-              _context10.n = 1;
-              return _api["default"].getGuardians();
-            case 1:
-              this.guardians = _context10.v;
-              this.renderGuardians();
-              _context10.n = 3;
-              break;
-            case 2:
-              _context10.p = 2;
-              _t10 = _context10.v;
-              document.getElementById('arena-guardians-list').innerHTML = "<p class=\"arena-error\">Failed to load guardians</p>";
-            case 3:
-              return _context10.a(2);
-          }
-        }, _callee10, this, [[0, 2]]);
-      }));
-      function loadGuardians() {
-        return _loadGuardians.apply(this, arguments);
+      if (result.gems != null) this.gems = result.gems;
+      if (result.energy != null) this.energy = result.energy;
+      var el = document.getElementById('arena-battle-result');
+      el.innerHTML = (0, _BattleResult.renderBattleResult)(result);
+      (0, _BattleResult.animateBattleResult)(result.result === 'win');
+      if (result.guardians) {
+        result.guardians.forEach(function (updated) {
+          var idx = _this5.guardians.findIndex(function (g) {
+            return g.id === updated.id;
+          });
+          if (idx !== -1) Object.assign(_this5.guardians[idx], updated);
+        });
       }
-      return loadGuardians;
-    }()
-  }, {
-    key: "renderGuardians",
-    value: function renderGuardians() {
-      var _this7 = this,
-        _document$getElementB10,
-        _document$getElementB11;
-      var list = document.getElementById('arena-guardians-list');
-      if (this.guardians.length === 0) {
-        list.innerHTML = "<p class=\"arena-empty\">No guardians yet. Summon one!</p>";
-        return;
-      }
-      var prevSelected = this.selectedGuardianIds || new Set();
-      this.selectedGuardianIds = new Set();
-      list.innerHTML = "\n      <div class=\"arena-select-actions\">\n        <button class=\"btn btn-small btn-secondary\" id=\"arena-select-all\">\u2705 Select All</button>\n        <button class=\"btn btn-small btn-secondary\" id=\"arena-select-clear\">Clear</button>\n        <span class=\"arena-select-count\" id=\"arena-select-count\">0 selected</span>\n      </div>\n    " + this.guardians.map(function (g) {
-        var cost = ArenaUI.calculateLevelUpCost(g.level);
-        var canAfford = _this7.energy >= cost;
-        var maxLevel = g.level >= 50;
-        var safeName = escapeHtml(g.name);
-        var safeRarity = escapeHtml(g.rarity);
-        var checked = prevSelected.has(g.id) ? 'checked' : '';
-        if (checked) _this7.selectedGuardianIds.add(g.id);
-        return "\n      <div class=\"arena-guardian-card ".concat(g.rarity, "\" data-id=\"").concat(g.id, "\">\n        <div class=\"arena-guardian-info\">\n          <span class=\"arena-guardian-name guardian-details-trigger\" data-id=\"").concat(g.id, "\">").concat(safeName, "</span>\n          <span class=\"arena-guardian-rarity ").concat(g.rarity, "\">").concat(safeRarity, "</span>\n        </div>\n        <div class=\"arena-guardian-stats\">\n          <span>\u2764\uFE0F ").concat(g.hp, "/").concat(g.max_hp, "</span>\n          <span>\u2694\uFE0F ").concat(g.attack, "</span>\n          <span>\uD83D\uDEE1\uFE0F ").concat(g.defense, "</span>\n          <span>\u2B06\uFE0F Lv.").concat(g.level, "</span>\n        </div>\n        <div class=\"arena-guardian-actions\">\n          <input type=\"checkbox\" class=\"arena-guardian-select\" data-id=\"").concat(g.id, "\" ").concat(checked, ">\n          ").concat(maxLevel ? '<button class="btn btn-small btn-secondary" disabled>MAX</button>' : "<button class=\"btn btn-small btn-primary levelup-btn ".concat(canAfford ? '' : 'btn-disabled', "\" data-id=\"").concat(g.id, "\" ").concat(canAfford ? '' : 'disabled', ">\u26A1").concat(cost.toLocaleString(), "</button>"), "\n        </div>\n        <button class=\"btn btn-small btn-danger btn-release-row\" data-id=\"").concat(g.id, "\">\uD83D\uDDD1\uFE0F Release</button>\n      </div>\n    ");
-      }).join('');
-      (_document$getElementB10 = document.getElementById('arena-select-all')) === null || _document$getElementB10 === void 0 || _document$getElementB10.addEventListener('click', function () {
-        list.querySelectorAll('.arena-guardian-select').forEach(function (cb) {
-          cb.checked = true;
-          _this7.selectedGuardianIds.add(parseInt(cb.dataset.id));
-        });
-        _this7.updateSelectCount();
-      });
-      (_document$getElementB11 = document.getElementById('arena-select-clear')) === null || _document$getElementB11 === void 0 || _document$getElementB11.addEventListener('click', function () {
-        list.querySelectorAll('.arena-guardian-select').forEach(function (cb) {
-          cb.checked = false;
-        });
-        _this7.selectedGuardianIds.clear();
-        _this7.updateSelectCount();
-      });
-      list.querySelectorAll('.arena-guardian-select').forEach(function (cb) {
-        cb.addEventListener('change', function () {
-          var id = parseInt(cb.dataset.id);
-          if (cb.checked) _this7.selectedGuardianIds.add(id);else _this7.selectedGuardianIds["delete"](id);
-          _this7.updateSelectCount();
-        });
-      });
-      this.updateSelectCount();
-      list.querySelectorAll('.levelup-btn').forEach(function (btn) {
-        btn.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee11() {
-          var result, _t11;
-          return _regenerator().w(function (_context11) {
-            while (1) switch (_context11.p = _context11.n) {
-              case 0:
-                _context11.p = 0;
-                _context11.n = 1;
-                return _api["default"].levelUpGuardian(parseInt(btn.dataset.id));
-              case 1:
-                result = _context11.v;
-                _this7.energy = result.energy;
-                _this7.updateResourceDisplay();
-                _this7.showNotification("".concat(result.guardian.name, " \u2192 Lv.").concat(result.guardian.level, "! (-\u26A1").concat(result.cost.toLocaleString(), ")"), 'success');
-                _this7.loadGuardians();
-                _context11.n = 3;
-                break;
-              case 2:
-                _context11.p = 2;
-                _t11 = _context11.v;
-                _this7.showNotification(_t11.message, 'warning');
-              case 3:
-                return _context11.a(2);
-            }
-          }, _callee11, null, [[0, 2]]);
-        })));
-      });
-      list.addEventListener('click', function (e) {
-        var card = e.target.closest('.arena-guardian-card');
-        if (!card) return;
-        var id = parseInt(card.dataset.id);
-        if (e.target.closest('.levelup-btn') || e.target.closest('.arena-guardian-select') || e.target.closest('.btn-release-row')) return;
-        var g = _this7.guardians.find(function (g) {
-          return g.id === id;
-        });
-        if (g) _this7.showGuardianDetails(g);
-      });
-      list.querySelectorAll('.btn-release-row').forEach(function (btn) {
-        btn.addEventListener('click', /*#__PURE__*/function () {
-          var _ref0 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee12(e) {
-            var guardian, name, rarity, rarities, rarityName, warnings, confirmed, _t12;
-            return _regenerator().w(function (_context12) {
-              while (1) switch (_context12.p = _context12.n) {
-                case 0:
-                  e.stopPropagation();
-                  guardian = _this7.guardians.find(function (g) {
-                    return g.id === parseInt(btn.dataset.id);
-                  });
-                  name = guardian ? guardian.name : 'this guardian';
-                  rarity = guardian ? guardian.rarity : 'unknown';
-                  rarities = {
-                    common: 'Common',
-                    uncommon: 'Uncommon',
-                    rare: 'Rare',
-                    epic: 'Epic',
-                    legendary: 'Legendary'
-                  };
-                  rarityName = rarities[rarity] || rarity;
-                  warnings = {
-                    common: 'Are you sure? This action cannot be undone.',
-                    uncommon: 'Are you sure? This action cannot be undone.',
-                    rare: 'Are you sure? This Rare guardian will be lost forever!',
-                    epic: '⚠️ This Epic guardian is valuable! Are you absolutely sure?',
-                    legendary: '❌ LEGENDARY GUARDIAN! Are you absolutely sure you want to release this? This is permanent!'
-                  };
-                  _context12.n = 1;
-                  return _this7.showConfirmDialog("Release ".concat(rarityName, " Guardian"), "".concat(warnings[rarity] || warnings.common));
-                case 1:
-                  confirmed = _context12.v;
-                  if (confirmed) {
-                    _context12.n = 2;
-                    break;
-                  }
-                  return _context12.a(2);
-                case 2:
-                  _context12.p = 2;
-                  _context12.n = 3;
-                  return _api["default"].releaseGuardian(parseInt(btn.dataset.id));
-                case 3:
-                  _this7.showNotification('Guardian released', 'info');
-                  _this7.loadGuardians();
-                  _context12.n = 5;
-                  break;
-                case 4:
-                  _context12.p = 4;
-                  _t12 = _context12.v;
-                  _this7.showNotification(_t12.message, 'warning');
-                case 5:
-                  return _context12.a(2);
-              }
-            }, _callee12, null, [[2, 4]]);
-          }));
-          return function (_x2) {
-            return _ref0.apply(this, arguments);
-          };
-        }());
-      });
+      (0, _GuardianList.loadGuardians)(this);
+      (0, _Leaderboard.loadLeaderboard)();
+      (0, _BattlePanel.startCooldownTimer)(this);
     }
   }, {
-    key: "showConfirmDialog",
-    value: function showConfirmDialog(title, message) {
-      return new Promise(function (resolve) {
-        var existing = document.querySelector('.confirm-dialog-overlay');
-        if (existing) existing.remove();
-        var overlay = document.createElement('div');
-        overlay.className = 'modal-overlay confirm-dialog-overlay';
-        overlay.innerHTML = "\n        <div class=\"modal-content confirm-dialog\">\n          <h3 style=\"margin-top:0\">".concat(title, "</h3>\n          <p style=\"color:var(--text-secondary);margin:var(--spacing-md) 0\">").concat(message, "</p>\n          <div class=\"confirm-dialog-actions\">\n            <button class=\"btn btn-danger confirm-yes\">Yes, Release</button>\n            <button class=\"btn btn-secondary confirm-no\">Cancel</button>\n          </div>\n        </div>\n      ");
-        document.body.appendChild(overlay);
-        overlay.querySelector('.confirm-yes').addEventListener('click', function () {
-          overlay.remove();
-          resolve(true);
-        });
-        overlay.querySelector('.confirm-no').addEventListener('click', function () {
-          overlay.remove();
-          resolve(false);
-        });
-        overlay.addEventListener('click', function (e) {
-          if (e.target === overlay) {
-            overlay.remove();
-            resolve(false);
-          }
-        });
-      });
-    }
-  }, {
-    key: "showGuardianDetails",
-    value: function showGuardianDetails(g) {
-      var existing = document.querySelector('.guardian-details-overlay');
-      if (existing) existing.remove();
-      var overlay = document.createElement('div');
-      overlay.className = 'modal-overlay guardian-details-overlay';
-      var cost = ArenaUI.calculateLevelUpCost(g.level);
-      var power = g.attack + g.defense + g.hp;
-      var maxLevel = g.level >= 50;
-      var rarityColors = {
-        common: '#9ca3af',
-        uncommon: '#10b981',
-        rare: '#3b82f6',
-        epic: '#8b5cf6',
-        legendary: '#f59e0b'
-      };
-      var color = rarityColors[g.rarity] || '#9ca3af';
-      overlay.innerHTML = "\n      <div class=\"modal-content guardian-details-modal\" style=\"border-top: 4px solid ".concat(color, "\">\n        <div class=\"guardian-details-header\" style=\"text-align:center;margin-bottom:16px\">\n          <div style=\"font-size:1.4rem;font-weight:800;color:").concat(color, "\">").concat(escapeHtml(g.name), "</div>\n          <div class=\"arena-guardian-rarity ").concat(g.rarity, "\" style=\"display:inline-block;margin-top:4px\">").concat(escapeHtml(g.rarity), "</div>\n        </div>\n        <div class=\"guardian-details-grid\">\n          <div class=\"guardian-detail-card\">\n            <span class=\"detail-label\">Level</span>\n            <span class=\"detail-value\">").concat(g.level).concat(maxLevel ? ' ⭐ MAX' : '', "</span>\n          </div>\n          <div class=\"guardian-detail-card\">\n            <span class=\"detail-label\">\u2764\uFE0F HP</span>\n            <span class=\"detail-value\">").concat(g.hp.toLocaleString(), " / ").concat(g.max_hp.toLocaleString(), "</span>\n          </div>\n          <div class=\"guardian-detail-card\">\n            <span class=\"detail-label\">\u2694\uFE0F Attack</span>\n            <span class=\"detail-value\">").concat(g.attack.toLocaleString(), "</span>\n          </div>\n          <div class=\"guardian-detail-card\">\n            <span class=\"detail-label\">\uD83D\uDEE1\uFE0F Defense</span>\n            <span class=\"detail-value\">").concat(g.defense.toLocaleString(), "</span>\n          </div>\n          <div class=\"guardian-detail-card detail-card-highlight\" style=\"border-color:").concat(color, "\">\n            <span class=\"detail-label\">\u26A1 Total Power</span>\n            <span class=\"detail-value\" style=\"color:").concat(color, "\">").concat(power.toLocaleString(), "</span>\n          </div>\n        </div>\n        <div class=\"guardian-details-footer\" style=\"margin-top:16px;text-align:center\">\n          ").concat(maxLevel ? '<p style="color:var(--text-secondary)">⭐ This guardian has reached max level!</p>' : "<p style=\"color:var(--text-secondary);font-size:0.85rem\">Next level cost: \u26A1".concat(cost.toLocaleString(), " | \u2B06\uFE0F Lv.").concat(g.level + 1, "</p>"), "\n          <button class=\"btn btn-secondary guardian-details-close\" style=\"margin-top:8px\">Close</button>\n        </div>\n      </div>\n    ");
-      document.body.appendChild(overlay);
-      overlay.querySelector('.guardian-details-close').addEventListener('click', function () {
-        return overlay.remove();
-      });
-      overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) overlay.remove();
-      });
-    }
-  }, {
-    key: "updateSelectCount",
-    value: function updateSelectCount() {
-      var _this$selectedGuardia;
-      var el = document.getElementById('arena-select-count');
-      if (el) el.textContent = "".concat(((_this$selectedGuardia = this.selectedGuardianIds) === null || _this$selectedGuardia === void 0 ? void 0 : _this$selectedGuardia.size) || 0, " selected");
+    key: "setCooldown",
+    value: function setCooldown(type, seconds) {
+      if (type === 'pve') this.pveCooldown = seconds;else this.pvpCooldown = seconds;
+      (0, _BattlePanel.startCooldownTimer)(this);
     }
   }, {
     key: "getSelectedGuardianIds",
@@ -18451,167 +17927,9 @@ var ArenaUI = /*#__PURE__*/function () {
       return Array.from(this.selectedGuardianIds || []);
     }
   }, {
-    key: "renderOpponents",
-    value: function renderOpponents(opponents, selectedGuardianIds) {
-      var _this8 = this;
-      var list = document.getElementById('arena-opponents-list');
-      if (opponents.length === 0) {
-        list.innerHTML = "<p class=\"arena-empty\">No opponents found. Try again later!</p>";
-        return;
-      }
-      var playerPower = selectedGuardianIds.reduce(function (sum, id) {
-        var g = _this8.guardians.find(function (g) {
-          return g.id === id;
-        });
-        return sum + (g ? g.attack + g.defense + g.hp : 0);
-      }, 0);
-      list.innerHTML = "\n      <div class=\"arena-opponents-header\">\n        <h4>Select opponent</h4>\n        <span class=\"arena-player-power\">Your Power: \u26A1".concat(playerPower.toLocaleString(), "</span>\n      </div>\n      <div class=\"arena-opponents-grid\">\n        ").concat(opponents.map(function (o) {
-        var oppPower = o.guardian_power || 0;
-        var diff = playerPower - oppPower;
-        var difficulty, diffLabel, diffClass;
-        if (oppPower === 0) {
-          difficulty = '❓';
-          diffLabel = 'Unknown';
-          diffClass = 'diff-unknown';
-        } else if (diff > 200) {
-          difficulty = '🟢';
-          diffLabel = 'Easy';
-          diffClass = 'diff-easy';
-        } else if (diff > -100) {
-          difficulty = '🟡';
-          diffLabel = 'Fair';
-          diffClass = 'diff-fair';
-        } else {
-          difficulty = '🔴';
-          diffLabel = 'Hard';
-          diffClass = 'diff-hard';
-        }
-        return "\n          <div class=\"arena-opponent-card ".concat(diffClass, "\">\n            <div class=\"arena-opponent-info\">\n              <strong>").concat(escapeHtml(o.username), "</strong>\n              <span>Rating: ").concat(o.rating, "</span>\n              <span>Power: ").concat(oppPower.toLocaleString() || 'N/A', "</span>\n              <span>W:").concat(o.wins, " L:").concat(o.losses, "</span>\n              <span class=\"arena-diff-badge ").concat(diffClass, "\">").concat(difficulty, " ").concat(diffLabel, "</span>\n            </div>\n            <button class=\"btn btn-danger btn-small challenge-btn\" data-defender=\"").concat(o.user_id, "\">Challenge!</button>\n          </div>\n        ");
-      }).join(''), "\n      </div>\n    ");
-      list.querySelectorAll('.challenge-btn').forEach(function (btn) {
-        btn.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee13() {
-          var result, _err$data2, _t13;
-          return _regenerator().w(function (_context13) {
-            while (1) switch (_context13.p = _context13.n) {
-              case 0:
-                btn.disabled = true;
-                _context13.p = 1;
-                _context13.n = 2;
-                return _api["default"].battlePvP(selectedGuardianIds, parseInt(btn.dataset.defender));
-              case 2:
-                result = _context13.v;
-                if (result.cooldown) _this8.pvpCooldown = result.cooldown;
-                if (result.gems != null) _this8.gems = result.gems;
-                _this8.updateResourceDisplay();
-                _this8.showBattleResult(result);
-                _this8.loadGuardians();
-                _this8.loadLeaderboard();
-                _this8.startCooldownTimer();
-                _context13.n = 4;
-                break;
-              case 3:
-                _context13.p = 3;
-                _t13 = _context13.v;
-                btn.disabled = false;
-                if ((_err$data2 = _t13.data) !== null && _err$data2 !== void 0 && _err$data2.cooldown) {
-                  _this8.pvpCooldown = _t13.data.cooldown;
-                  _this8.startCooldownTimer();
-                }
-                _this8.showNotification(_t13.message, 'warning');
-              case 4:
-                return _context13.a(2);
-            }
-          }, _callee13, null, [[1, 3]]);
-        })));
-      });
-    }
-  }, {
-    key: "loadLeaderboard",
-    value: function () {
-      var _loadLeaderboard = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee14() {
-        var _yield$Promise$all, _yield$Promise$all2, leaderboard, myRank, rankEl, list, _t14;
-        return _regenerator().w(function (_context14) {
-          while (1) switch (_context14.p = _context14.n) {
-            case 0:
-              _context14.p = 0;
-              _context14.n = 1;
-              return Promise.all([_api["default"].getLeaderboard(20), _api["default"].getMyRank()["catch"](function () {
-                return null;
-              })]);
-            case 1:
-              _yield$Promise$all = _context14.v;
-              _yield$Promise$all2 = _slicedToArray(_yield$Promise$all, 2);
-              leaderboard = _yield$Promise$all2[0];
-              myRank = _yield$Promise$all2[1];
-              rankEl = document.getElementById('arena-my-rank');
-              if (myRank) {
-                rankEl.textContent = "#".concat(myRank.rank, " | Rating: ").concat(myRank.rating, " | W:").concat(myRank.wins, " L:").concat(myRank.losses);
-              }
-              list = document.getElementById('arena-leaderboard-list');
-              list.innerHTML = "\n        <table class=\"arena-leaderboard-table\">\n          <thead>\n            <tr><th>#</th><th>Player</th><th>Rating</th><th>W/L</th><th>Power</th></tr>\n          </thead>\n          <tbody>\n            ".concat(leaderboard.entries.map(function (e, i) {
-                return "\n              <tr>\n                <td>".concat(i + 1 + leaderboard.offset, "</td>\n                <td>").concat(escapeHtml(e.username), "</td>\n                <td>").concat(e.rating, "</td>\n                <td>").concat(e.wins, "/").concat(e.losses, "</td>\n                <td>").concat(e.guardian_power, "</td>\n              </tr>\n            ");
-              }).join(''), "\n          </tbody>\n        </table>\n      ");
-              _context14.n = 3;
-              break;
-            case 2:
-              _context14.p = 2;
-              _t14 = _context14.v;
-              document.getElementById('arena-leaderboard-list').innerHTML = "<p class=\"arena-error\">Failed to load leaderboard</p>";
-            case 3:
-              return _context14.a(2);
-          }
-        }, _callee14, null, [[0, 2]]);
-      }));
-      function loadLeaderboard() {
-        return _loadLeaderboard.apply(this, arguments);
-      }
-      return loadLeaderboard;
-    }()
-  }, {
-    key: "loadBattleHistory",
-    value: function () {
-      var _loadBattleHistory = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee15() {
-        var data, list, _t15;
-        return _regenerator().w(function (_context15) {
-          while (1) switch (_context15.p = _context15.n) {
-            case 0:
-              _context15.p = 0;
-              _context15.n = 1;
-              return _api["default"].getBattleHistory(20);
-            case 1:
-              data = _context15.v;
-              list = document.getElementById('arena-history-list');
-              if (!(!data.entries || data.entries.length === 0)) {
-                _context15.n = 2;
-                break;
-              }
-              list.innerHTML = "<p class=\"arena-empty\">No battles yet. Start fighting!</p>";
-              return _context15.a(2);
-            case 2:
-              list.innerHTML = "\n        <table class=\"arena-history-table\">\n          <thead>\n            <tr><th>Result</th><th>Type</th><th>Opponent</th><th>Power</th><th>Rewards</th></tr>\n          </thead>\n          <tbody>\n            ".concat(data.entries.map(function (e) {
-                var _e$playerPower;
-                return "\n              <tr class=\"history-row-".concat(e.result, "\">\n                <td><span class=\"history-badge ").concat(e.result, "\">").concat(e.result === 'win' ? '✅' : '❌', " ").concat(e.result.toUpperCase(), "</span></td>\n                <td>").concat(e.type === 'pvp' ? '⚔️ PvP' : '🤖 PvE', "</td>\n                <td>").concat(escapeHtml(e.enemyName), "</td>\n                <td>").concat(((_e$playerPower = e.playerPower) === null || _e$playerPower === void 0 ? void 0 : _e$playerPower.toLocaleString()) || '-', "</td>\n                <td>").concat([e.expReward ? "\u2B50+".concat(e.expReward) : '', e.gemsReward ? "\uD83D\uDC8E+".concat(e.gemsReward) : ''].filter(Boolean).join(' ') || '-', "</td>\n              </tr>\n            ");
-              }).join(''), "\n          </tbody>\n        </table>\n      ");
-              _context15.n = 4;
-              break;
-            case 3:
-              _context15.p = 3;
-              _t15 = _context15.v;
-              document.getElementById('arena-history-list').innerHTML = "<p class=\"arena-error\">Failed to load history</p>";
-            case 4:
-              return _context15.a(2);
-          }
-        }, _callee15, null, [[0, 3]]);
-      }));
-      function loadBattleHistory() {
-        return _loadBattleHistory.apply(this, arguments);
-      }
-      return loadBattleHistory;
-    }()
-  }, {
     key: "showRegisterForm",
     value: function showRegisterForm() {
-      var _this9 = this;
+      var _this6 = this;
       var existingOverlay = document.querySelector('.modal-overlay');
       if (existingOverlay) existingOverlay.remove();
       var overlay = document.createElement('div');
@@ -18622,88 +17940,42 @@ var ArenaUI = /*#__PURE__*/function () {
         return overlay.remove();
       });
       overlay.querySelector('#arena-convert-form').addEventListener('submit', /*#__PURE__*/function () {
-        var _ref10 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee16(e) {
-          var username, email, password, errorEl, data, _t16;
-          return _regenerator().w(function (_context16) {
-            while (1) switch (_context16.p = _context16.n) {
+        var _ref5 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7(e) {
+          var username, email, password, errorEl, _t7;
+          return _regenerator().w(function (_context7) {
+            while (1) switch (_context7.p = _context7.n) {
               case 0:
                 e.preventDefault();
                 username = document.getElementById('arena-convert-username').value;
                 email = document.getElementById('arena-convert-email').value;
                 password = document.getElementById('arena-convert-password').value;
                 errorEl = document.getElementById('arena-convert-error');
-                _context16.p = 1;
-                _context16.n = 2;
+                _context7.p = 1;
+                _context7.n = 2;
                 return _AuthManager["default"].convert(username, email, password);
               case 2:
-                data = _context16.v;
-                _this9.disconnectSocket();
+                _this6.disconnectSocket();
                 overlay.remove();
-                _this9.render();
-                _context16.n = 3;
-                return _this9.autoLoadCloud();
+                _this6.render();
+                _context7.n = 3;
+                return _this6.autoLoadCloud();
               case 3:
-                _this9.showNotification('Account created! Progress saved permanently.', 'success');
-                _context16.n = 5;
+                _this6.showNotification('Account created! Progress saved permanently.', 'success');
+                _context7.n = 5;
                 break;
               case 4:
-                _context16.p = 4;
-                _t16 = _context16.v;
-                errorEl.textContent = _t16.message;
+                _context7.p = 4;
+                _t7 = _context7.v;
+                errorEl.textContent = _t7.message;
               case 5:
-                return _context16.a(2);
+                return _context7.a(2);
             }
-          }, _callee16, null, [[1, 4]]);
+          }, _callee7, null, [[1, 4]]);
         }));
-        return function (_x3) {
-          return _ref10.apply(this, arguments);
+        return function (_x2) {
+          return _ref5.apply(this, arguments);
         };
       }());
-    }
-  }, {
-    key: "showBattleResult",
-    value: function showBattleResult(result) {
-      var el = document.getElementById('arena-battle-result');
-      var won = result.result === 'win';
-      var ratingChange = result.attackerChange || result.ratingChange || 0;
-      var playerPower = result.playerPower || result.attackerPower || 0;
-      var enemyPower = result.enemyPower || result.defenderPower || 0;
-      var diff = playerPower - enemyPower;
-      var closeCall = Math.abs(diff) < 50;
-      var enemyName = result.enemyName || (result.defender ? "@".concat(result.defender) : 'Enemy');
-      el.innerHTML = "\n      <div class=\"arena-battle-result ".concat(won ? 'victory' : 'defeat', " ").concat(closeCall ? 'close-call' : '', "\">\n        <div class=\"battle-animation\">\n          <div class=\"battle-emblem\">").concat(won ? '🏆' : '💀', "</div>\n          ").concat(closeCall ? '<div class="battle-close-call">⚡ CLOSE CALL!</div>' : '', "\n        </div>\n        <h3 class=\"battle-title ").concat(won ? 'victory-title' : 'defeat-title', "\">\n          ").concat(won ? 'VICTORY' : 'DEFEAT', "\n        </h3>\n        <div class=\"battle-vs\">").concat(won ? 'You beat' : 'You lost to', " <strong>").concat(enemyName, "</strong></div>\n        <p class=\"battle-message\">").concat(result.message || '', "</p>\n        <div class=\"battle-stats-grid\">\n          <div class=\"battle-stat-card ").concat(won ? 'win' : '', "\">\n            <span class=\"stat-label\">\u2694\uFE0F Your Power</span>\n            <span class=\"stat-value\">").concat(playerPower.toLocaleString(), "</span>\n          </div>\n          <div class=\"battle-stat-card vs-divider\">\n            <span class=\"stat-label\">\u26A1</span>\n            <span class=\"stat-value\">VS</span>\n          </div>\n          <div class=\"battle-stat-card ").concat(won ? '' : 'win', "\">\n            <span class=\"stat-label\">\uD83D\uDC79 ").concat(enemyName, "</span>\n            <span class=\"stat-value\">").concat(enemyPower.toLocaleString(), "</span>\n          </div>\n        </div>\n        <div class=\"battle-rewards\">\n          ").concat(result.expReward ? "<span class=\"reward-badge\">\u2B50 +".concat(result.expReward, " EXP</span>") : '', "\n          ").concat(result.gemsReward ? "<span class=\"reward-badge\">\uD83D\uDC8E +".concat(result.gemsReward, "</span>") : '', "\n          ").concat(result.energyReward ? "<span class=\"reward-badge\">\u26A1 +".concat(result.energyReward, "</span>") : '', "\n          ").concat(result.gemsWager ? "<span class=\"reward-badge ".concat(result.result === 'win' ? 'rating-up' : 'rating-down', "\">\uD83D\uDC8E ").concat(result.result === 'win' ? '+' : '-').concat(result.gemsWager, " Wager</span>") : '', "\n          ").concat(ratingChange ? "<span class=\"reward-badge ".concat(ratingChange > 0 ? 'rating-up' : 'rating-down', "\">\uD83D\uDCCA ").concat(ratingChange > 0 ? '+' : '').concat(ratingChange, " Rating</span>") : '', "\n          ").concat(result.cooldown ? "<span class=\"reward-badge cooldown-badge\">\u23F3 ".concat(result.cooldown, "s cooldown</span>") : '', "\n        </div>\n      </div>\n    ");
-      if (won) {
-        var _el$querySelector;
-        (_el$querySelector = el.querySelector('.battle-emblem')) === null || _el$querySelector === void 0 || _el$querySelector.animate([{
-          transform: 'scale(0) rotate(-180deg)',
-          opacity: 0
-        }, {
-          transform: 'scale(1.2) rotate(10deg)',
-          opacity: 1,
-          offset: 0.5
-        }, {
-          transform: 'scale(1) rotate(0deg)',
-          opacity: 1
-        }], {
-          duration: 600,
-          easing: 'ease-out'
-        });
-      } else {
-        var _el$querySelector2;
-        (_el$querySelector2 = el.querySelector('.battle-emblem')) === null || _el$querySelector2 === void 0 || _el$querySelector2.animate([{
-          transform: 'translateY(-20px)',
-          opacity: 0
-        }, {
-          transform: 'translateY(0)',
-          opacity: 1
-        }], {
-          duration: 400,
-          easing: 'ease-out'
-        });
-      }
-      el.scrollIntoView({
-        behavior: 'smooth'
-      });
     }
   }, {
     key: "showNotification",
@@ -18714,19 +17986,11 @@ var ArenaUI = /*#__PURE__*/function () {
         duration: 3000
       });
     }
-  }], [{
-    key: "calculateLevelUpCost",
-    value: function calculateLevelUpCost(level) {
-      return Math.floor(ArenaUI.LEVELUP_BASE_COST * Math.pow(ArenaUI.LEVELUP_COST_MULTIPLIER, level));
-    }
   }]);
 }();
-_defineProperty(ArenaUI, "SUMMON_COST", 50);
-_defineProperty(ArenaUI, "LEVELUP_BASE_COST", 10000);
-_defineProperty(ArenaUI, "LEVELUP_COST_MULTIPLIER", 1.5);
 var _default = exports["default"] = ArenaUI;
 
-},{"../api/AuthManager.js":1,"../core/StateManager.js":8,"../services/api.js":20,"../utils/EventBus.js":62,"../utils/Formatters.js":63,"../utils/Logger.js":64,"socket.io-client":91}],39:[function(require,module,exports){
+},{"../api/AuthManager.js":1,"../core/PersistenceManager.js":6,"../services/api.js":20,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./arena/BattleHistory.js":55,"./arena/BattlePanel.js":56,"./arena/BattleResult.js":57,"./arena/GuardianList.js":58,"./arena/Leaderboard.js":59,"socket.io-client":95}],38:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18797,7 +18061,7 @@ window.toggleAutomation = function (featureKey) {
 new AutomationUI();
 var _default = exports["default"] = AutomationUI;
 
-},{"../systems/AutomationSystem.js":23,"../utils/EventBus.js":62}],40:[function(require,module,exports){
+},{"../systems/AutomationSystem.js":23,"../utils/EventBus.js":67}],39:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18906,7 +18170,7 @@ var BadgeManager = /*#__PURE__*/function () {
   }, {
     key: "updateGuardiansBadge",
     value: function updateGuardiansBadge() {
-      var canSummon = _ResourceAPI["default"].canAfford('gems', 100);
+      var canSummon = _ResourceAPI["default"].canAfford('gems', 50);
 
       // Show "!" if can summon guardian
       if (canSummon) {
@@ -19012,7 +18276,7 @@ var BadgeManager = /*#__PURE__*/function () {
 var badgeManager = new BadgeManager();
 var _default = exports["default"] = badgeManager;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64}],41:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69}],40:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19174,7 +18438,7 @@ window.challengeBoss = function (bossKey) {
 };
 var _default = exports["default"] = BossesUI;
 
-},{"../core/StateManager.js":8,"../systems/BossSystem.js":24,"../utils/EventBus.js":62,"../utils/Formatters.js":63}],42:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../systems/BossSystem.js":24,"../utils/EventBus.js":67,"../utils/Formatters.js":68}],41:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19412,7 +18676,7 @@ var CheatMenu = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = CheatMenu;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":62}],43:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../utils/EventBus.js":67}],42:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19492,7 +18756,7 @@ var ConfirmModal = /*#__PURE__*/function () {
 var confirmModal = new ConfirmModal();
 var _default = exports["default"] = confirmModal;
 
-},{}],44:[function(require,module,exports){
+},{}],43:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19580,7 +18844,7 @@ var DailyRewardUI = /*#__PURE__*/function () {
 new DailyRewardUI();
 var _default = exports["default"] = DailyRewardUI;
 
-},{"../systems/DailyRewardSystem.js":25,"../utils/EventBus.js":62}],45:[function(require,module,exports){
+},{"../systems/DailyRewardSystem.js":25,"../utils/EventBus.js":67}],44:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -19917,7 +19181,7 @@ var GuardiansUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = GuardiansUI;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/GuardianSystem.js":26,"../utils/EventBus.js":62,"../utils/Formatters.js":63,"./ConfirmModal.js":43}],46:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/GuardianSystem.js":26,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"./ConfirmModal.js":42}],45:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20048,7 +19312,7 @@ var MiniGameStatsUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new MiniGameStatsUI();
 
-},{"../data/miniGameAchievements.js":13,"../systems/MiniGameAchievementSystem.js":27,"../utils/Formatters.js":63}],47:[function(require,module,exports){
+},{"../data/miniGameAchievements.js":13,"../systems/MiniGameAchievementSystem.js":27,"../utils/Formatters.js":68}],46:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20167,7 +19431,7 @@ var ModalManager = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = ModalManager;
 
-},{"../utils/EventBus.js":62,"../utils/Logger.js":64}],48:[function(require,module,exports){
+},{"../utils/EventBus.js":67,"../utils/Logger.js":69}],47:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20292,7 +19556,7 @@ var NotificationManager = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = NotificationManager;
 
-},{"../utils/EventBus.js":62,"../utils/Logger.js":64}],49:[function(require,module,exports){
+},{"../utils/EventBus.js":67,"../utils/Logger.js":69}],48:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20860,7 +20124,7 @@ var PuzzleUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = PuzzleUI;
 
-},{"../core/StateManager.js":8,"../utils/EventBus.js":62,"../utils/Logger.js":64,"./games/DailySpinGame.js":59,"./games/Game2048.js":60,"./games/Match3Game.js":61}],50:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./games/DailySpinGame.js":64,"./games/Game2048.js":65,"./games/Match3Game.js":66}],49:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21022,7 +20286,7 @@ window.claimQuest = function (questId) {
 };
 var _default = exports["default"] = QuestsUI;
 
-},{"../core/StateManager.js":8,"../systems/QuestSystem.js":29,"../utils/EventBus.js":62,"../utils/Formatters.js":63}],51:[function(require,module,exports){
+},{"../core/StateManager.js":8,"../systems/QuestSystem.js":28,"../utils/EventBus.js":67,"../utils/Formatters.js":68}],50:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21099,7 +20363,7 @@ var ShopUI = /*#__PURE__*/function () {
         var _Object$entries$_i = _slicedToArray(_Object$entries[_i], 2),
           id = _Object$entries$_i[0],
           pkg = _Object$entries$_i[1];
-        html += "\n        <div class=\"shop-item minigame-item ".concat(pkg.popular ? 'popular' : '', " ").concat(pkg.special ? 'special' : '', "\">\n          ").concat(pkg.popular ? '<div class="popular-badge">BEST VALUE</div>' : '', "\n          ").concat(pkg.special ? '<div class="special-badge">⭐ SPECIAL</div>' : '', "\n          ").concat(pkg.bonusPercentage ? "<div class=\"bonus-badge\">+".concat(pkg.bonusPercentage, "% VALUE</div>") : '', "\n          \n          <div class=\"shop-item-icon\">").concat(pkg.emoji, "</div>\n          <h4>").concat(pkg.name, "</h4>\n          <p class=\"shop-item-description\">").concat(pkg.description, "</p>\n          \n          <div class=\"shop-item-content\">\n            ").concat(pkg.unlimited ? "\n              <div class=\"spin-amount unlimited\">\n                <span class=\"infinity\">\u221E</span>\n                <span>Unlimited Spins</span>\n                <small>for 24 hours</small>\n              </div>\n            " : "\n              <div class=\"spin-amount\">\n                <span class=\"spin-count\">".concat(pkg.spins, "</span>\n                <span>Extra Spins</span>\n              </div>\n            "), "\n            \n            ").concat(pkg.bonus ? "\n              <div class=\"bonus-items\">\n                ".concat(pkg.bonus.gems ? "<div>+".concat(_Formatters["default"].formatNumber(pkg.bonus.gems), " \uD83D\uDC8E</div>") : '', "\n                ").concat(pkg.bonus.energy ? "<div>+".concat(_Formatters["default"].formatNumber(pkg.bonus.energy), " \u26A1</div>") : '', "\n              </div>\n            ") : '', "\n          </div>\n          \n          <div class=\"shop-item-price\">").concat(pkg.priceDisplay, "</div>\n          <button class=\"btn btn-success\" onclick=\"purchaseSpinPackage('").concat(id, "')\">\n            Purchase\n          </button>\n        </div>\n      ");
+        html += "\n        <div class=\"shop-item minigame-item ".concat(pkg.popular ? 'popular' : '', " ").concat(pkg.special ? 'special' : '', "\">\n          ").concat(pkg.popular ? '<div class="popular-badge">BEST VALUE</div>' : '', "\n          ").concat(pkg.special ? '<div class="special-badge">⭐ SPECIAL</div>' : '', "\n          ").concat(pkg.bonusPercentage ? "<div class=\"bonus-badge\">+".concat(pkg.bonusPercentage, "% VALUE</div>") : '', "\n          \n          <div class=\"shop-item-icon\">").concat(pkg.emoji, "</div>\n          <h4>").concat(pkg.name, "</h4>\n          <p class=\"shop-item-description\">").concat(pkg.description, "</p>\n          \n          <div class=\"shop-item-content\">\n            ").concat(pkg.unlimited ? "\n              <div class=\"spin-amount unlimited\">\n                <span class=\"infinity\">\u221E</span>\n                <span>Unlimited Spins</span>\n                <small>for 24 hours</small>\n              </div>\n            " : pkg.spins ? "\n              <div class=\"spin-amount\">\n                <span class=\"spin-count\">".concat(pkg.spins, "</span>\n                <span>Extra Spins</span>\n              </div>\n            ") : pkg.undoMoves ? "\n              <div class=\"spin-amount\">\n                <span class=\"spin-count\">".concat(pkg.undoMoves, "</span>\n                <span>Undo Moves</span>\n              </div>\n            ") : pkg.powerUps ? "\n              <div class=\"spin-amount\">\n                <span class=\"spin-count\">5x</span>\n                <span>Power-Ups each</span>\n              </div>\n            " : "\n              <div class=\"spin-amount\">\n                <span class=\"spin-count\">".concat(pkg.name, "</span>\n              </div>\n            "), "\n            \n            ").concat(pkg.bonus ? "\n              <div class=\"bonus-items\">\n                ".concat(pkg.bonus.gems ? "<div>+".concat(_Formatters["default"].formatNumber(pkg.bonus.gems), " \uD83D\uDC8E</div>") : '', "\n                ").concat(pkg.bonus.energy ? "<div>+".concat(_Formatters["default"].formatNumber(pkg.bonus.energy), " \u26A1</div>") : '', "\n              </div>\n            ") : '', "\n          </div>\n          \n          <div class=\"shop-item-price\">").concat(pkg.priceDisplay, "</div>\n          <button class=\"btn btn-success\" onclick=\"purchaseSpinPackage('").concat(id, "')\">\n            Purchase\n          </button>\n        </div>\n      ");
       }
       html += '</div></div>';
       return html;
@@ -21132,6 +20396,7 @@ var ShopUI = /*#__PURE__*/function () {
         var rewardText = '';
         if (ad.reward.energy) rewardText = "".concat(_Formatters["default"].formatNumber(ad.reward.energy), " \u26A1");
         if (ad.reward.gems) rewardText = "".concat(ad.reward.gems, " \uD83D\uDC8E");
+        if (ad.reward.mana) rewardText = "".concat(_Formatters["default"].formatNumber(ad.reward.mana), " \u2728");
         if (ad.reward.multiplier) rewardText = "".concat(ad.reward.multiplier, "x for ").concat(ad.reward.duration / 60000, " min");
         html += "\n        <div class=\"shop-item ad-item\">\n          <div class=\"shop-item-icon\">".concat(ad.emoji, "</div>\n          <h4>").concat(ad.name, "</h4>\n          <p>").concat(ad.description, "</p>\n          \n          <div class=\"ad-reward\">\n            Reward: ").concat(rewardText, "\n          </div>\n          \n          <button class=\"btn btn-primary\" \n                  onclick=\"watchAd('").concat(id, "')\" \n                  ").concat(!canWatch ? 'disabled' : '', ">\n            ").concat(canWatch ? '▶️ Watch Ad' : '✓ Watched', "\n          </button>\n        </div>\n      ");
       }
@@ -21154,7 +20419,7 @@ window.watchAd = function (adType) {
 };
 var _default = exports["default"] = ShopUI;
 
-},{"../systems/ShopSystem.js":31,"../utils/EventBus.js":62,"../utils/Formatters.js":63}],52:[function(require,module,exports){
+},{"../systems/ShopSystem.js":30,"../utils/EventBus.js":67,"../utils/Formatters.js":68}],51:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21202,9 +20467,17 @@ var StatisticsUI = /*#__PURE__*/function () {
     value: function subscribe() {
       var _this = this;
       // Update stats periodically
-      setInterval(function () {
+      this._updateInterval = setInterval(function () {
         _this.render();
       }, 5000);
+    }
+  }, {
+    key: "destroy",
+    value: function destroy() {
+      if (this._updateInterval) {
+        clearInterval(this._updateInterval);
+        this._updateInterval = null;
+      }
     }
 
     // ✅ MODIFICAT - render() cu mini-game stats
@@ -21271,7 +20544,7 @@ var StatisticsUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = StatisticsUI;
 
-},{"../systems/StatisticsSystem.js":32,"../utils/EventBus.js":62,"./MiniGameStatsUI.js":46}],53:[function(require,module,exports){
+},{"../systems/StatisticsSystem.js":31,"../utils/EventBus.js":67,"./MiniGameStatsUI.js":45}],52:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21715,7 +20988,7 @@ var StructuresUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = StructuresUI;
 
-},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/RealmSystem.js":30,"../systems/StructureSystem.js":33,"../utils/EventBus.js":62,"../utils/Formatters.js":63,"./components/StructureCard.js":57}],54:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/StateManager.js":8,"../systems/RealmSystem.js":29,"../systems/StructureSystem.js":32,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"./components/StructureCard.js":62}],53:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21912,7 +21185,7 @@ var TabManager = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = TabManager;
 
-},{"../utils/EventBus.js":62,"../utils/Logger.js":64}],55:[function(require,module,exports){
+},{"../utils/EventBus.js":67,"../utils/Logger.js":69}],54:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22170,7 +21443,719 @@ var UpgradesUI = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = UpgradesUI;
 
-},{"../systems/UpgradeQueueSystem.js":35,"../systems/UpgradeSystem.js":36,"../utils/EventBus.js":62,"../utils/Formatters.js":63,"./components/UpgradeQueueDisplay.js":58}],56:[function(require,module,exports){
+},{"../systems/UpgradeQueueSystem.js":34,"../systems/UpgradeSystem.js":35,"../utils/EventBus.js":67,"../utils/Formatters.js":68,"./components/UpgradeQueueDisplay.js":63}],55:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.bindBattleHistoryEvents = bindBattleHistoryEvents;
+exports.renderBattleHistory = renderBattleHistory;
+var _api = _interopRequireDefault(require("../../services/api.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function renderBattleHistory() {
+  return "\n    <div class=\"arena-section\" id=\"arena-history-section\">\n      <div class=\"arena-section-header\">\n        <h3>\uD83D\uDCDC Battle History</h3>\n        <button class=\"btn btn-small btn-secondary\" id=\"arena-history-toggle\">Show</button>\n      </div>\n      <div id=\"arena-history-list\" style=\"display:none\">\n        <p class=\"arena-loading\">Loading history...</p>\n      </div>\n    </div>\n  ";
+}
+function bindBattleHistoryEvents() {
+  var _document$getElementB;
+  (_document$getElementB = document.getElementById('arena-history-toggle')) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+    var list, btn;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.n) {
+        case 0:
+          list = document.getElementById('arena-history-list');
+          btn = document.getElementById('arena-history-toggle');
+          if (!(list.style.display === 'none')) {
+            _context.n = 2;
+            break;
+          }
+          list.style.display = 'block';
+          btn.textContent = 'Hide';
+          _context.n = 1;
+          return loadBattleHistory();
+        case 1:
+          _context.n = 3;
+          break;
+        case 2:
+          list.style.display = 'none';
+          btn.textContent = 'Show';
+        case 3:
+          return _context.a(2);
+      }
+    }, _callee);
+  })));
+}
+function loadBattleHistory() {
+  return _loadBattleHistory.apply(this, arguments);
+}
+function _loadBattleHistory() {
+  _loadBattleHistory = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+    var data, list, _t;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
+        case 0:
+          _context2.p = 0;
+          _context2.n = 1;
+          return _api["default"].getBattleHistory(20);
+        case 1:
+          data = _context2.v;
+          list = document.getElementById('arena-history-list');
+          if (!(!data.entries || data.entries.length === 0)) {
+            _context2.n = 2;
+            break;
+          }
+          list.innerHTML = "<p class=\"arena-empty\">No battles yet. Start fighting!</p>";
+          return _context2.a(2);
+        case 2:
+          list.innerHTML = "\n      <table class=\"arena-history-table\">\n        <thead>\n          <tr><th>Result</th><th>Type</th><th>Opponent</th><th>Power</th><th>Rewards</th></tr>\n        </thead>\n        <tbody>\n          ".concat(data.entries.map(function (e) {
+            var _e$playerPower;
+            return "\n            <tr class=\"history-row-".concat(e.result, "\">\n              <td><span class=\"history-badge ").concat(e.result, "\">").concat(e.result === 'win' ? '✅' : '❌', " ").concat(e.result.toUpperCase(), "</span></td>\n              <td>").concat(e.type === 'pvp' ? '⚔️ PvP' : '🤖 PvE', "</td>\n              <td>").concat(escapeHtml(e.enemyName), "</td>\n              <td>").concat(((_e$playerPower = e.playerPower) === null || _e$playerPower === void 0 ? void 0 : _e$playerPower.toLocaleString()) || '-', "</td>\n              <td>").concat([e.expReward ? "\u2B50+".concat(e.expReward) : '', e.gemsReward ? "\uD83D\uDC8E+".concat(e.gemsReward) : ''].filter(Boolean).join(' ') || '-', "</td>\n            </tr>\n          ");
+          }).join(''), "\n        </tbody>\n      </table>\n    ");
+          _context2.n = 4;
+          break;
+        case 3:
+          _context2.p = 3;
+          _t = _context2.v;
+          document.getElementById('arena-history-list').innerHTML = "<p class=\"arena-error\">Failed to load history</p>";
+        case 4:
+          return _context2.a(2);
+      }
+    }, _callee2, null, [[0, 3]]);
+  }));
+  return _loadBattleHistory.apply(this, arguments);
+}
+
+},{"../../services/api.js":20}],56:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.bindBattleEvents = bindBattleEvents;
+exports.renderBattlePanel = renderBattlePanel;
+exports.startCooldownTimer = startCooldownTimer;
+var _api = _interopRequireDefault(require("../../services/api.js"));
+var _OpponentList = require("./OpponentList.js");
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function renderBattlePanel() {
+  return "\n    <div class=\"arena-section\" id=\"arena-battle-section\">\n      <div class=\"arena-section-header\">\n        <h3>\u2694\uFE0F Battle</h3>\n      </div>\n      <div class=\"arena-battle-actions\">\n        <button class=\"btn btn-success\" id=\"arena-pve-btn\">\u2694\uFE0F Train (PvE)</button>\n        <button class=\"btn btn-danger\" id=\"arena-pvp-btn\">\uD83D\uDD25 Find Opponent (PvP)</button>\n      </div>\n      <div id=\"arena-battle-result\"></div>\n      <div id=\"arena-opponents-list\"></div>\n    </div>\n  ";
+}
+function bindBattleEvents(arena) {
+  var _document$getElementB, _document$getElementB2;
+  (_document$getElementB = document.getElementById('arena-pve-btn')) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+    var selected, btn, result, _err$data, _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          selected = arena.getSelectedGuardianIds();
+          if (!(selected.length === 0)) {
+            _context.n = 1;
+            break;
+          }
+          return _context.a(2, arena.showNotification('Select at least one guardian', 'warning'));
+        case 1:
+          btn = document.getElementById('arena-pve-btn');
+          btn.disabled = true;
+          btn.classList.add('btn-disabled');
+          _context.p = 2;
+          _context.n = 3;
+          return _api["default"].battlePvE(selected);
+        case 3:
+          result = _context.v;
+          arena.onBattleResult(result, 'pve');
+          _context.n = 5;
+          break;
+        case 4:
+          _context.p = 4;
+          _t = _context.v;
+          btn.disabled = false;
+          btn.classList.remove('btn-disabled');
+          if ((_err$data = _t.data) !== null && _err$data !== void 0 && _err$data.cooldown) {
+            arena.setCooldown('pve', _t.data.cooldown);
+          }
+          arena.showNotification(_t.message, 'warning');
+        case 5:
+          return _context.a(2);
+      }
+    }, _callee, null, [[2, 4]]);
+  })));
+  (_document$getElementB2 = document.getElementById('arena-pvp-btn')) === null || _document$getElementB2 === void 0 || _document$getElementB2.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+    var selected, opponents, _t2;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
+        case 0:
+          selected = arena.getSelectedGuardianIds();
+          if (!(selected.length === 0)) {
+            _context2.n = 1;
+            break;
+          }
+          return _context2.a(2, arena.showNotification('Select at least one guardian', 'warning'));
+        case 1:
+          _context2.p = 1;
+          arena.showNotification('Searching for opponent...', 'info');
+          _context2.n = 2;
+          return _api["default"].getOpponents();
+        case 2:
+          opponents = _context2.v;
+          (0, _OpponentList.renderOpponents)(opponents, selected, arena.guardians, arena);
+          _context2.n = 4;
+          break;
+        case 3:
+          _context2.p = 3;
+          _t2 = _context2.v;
+          arena.showNotification(_t2.message, 'warning');
+        case 4:
+          return _context2.a(2);
+      }
+    }, _callee2, null, [[1, 3]]);
+  })));
+}
+function startCooldownTimer(arena) {
+  if (arena.cooldownTimer) clearInterval(arena.cooldownTimer);
+  arena.cooldownTimer = setInterval(function () {
+    var pveBtn = document.getElementById('arena-pve-btn');
+    var pvpBtn = document.getElementById('arena-pvp-btn');
+    var updated = false;
+    if (arena.pveCooldown > 0) {
+      arena.pveCooldown--;
+      if (pveBtn) pveBtn.textContent = "\u23F3 ".concat(arena.pveCooldown, "s");
+      updated = true;
+    } else if (pveBtn) {
+      pveBtn.textContent = '⚔️ Train (PvE)';
+      pveBtn.disabled = false;
+      pveBtn.classList.remove('btn-disabled');
+    }
+    if (arena.pvpCooldown > 0) {
+      arena.pvpCooldown--;
+      if (pvpBtn) pvpBtn.textContent = "\u23F3 ".concat(arena.pvpCooldown, "s");
+      updated = true;
+    } else if (pvpBtn) {
+      pvpBtn.textContent = '🔥 Find Opponent (PvP)';
+      pvpBtn.disabled = false;
+      pvpBtn.classList.remove('btn-disabled');
+    }
+    if (!updated) {
+      clearInterval(arena.cooldownTimer);
+      arena.cooldownTimer = null;
+    }
+  }, 1000);
+}
+
+},{"../../services/api.js":20,"./OpponentList.js":60}],57:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.animateBattleResult = animateBattleResult;
+exports.renderBattleResult = renderBattleResult;
+function renderBattleResult(result) {
+  var won = result.result === 'win';
+  var ratingChange = result.attackerChange || result.ratingChange || 0;
+  var playerPower = result.playerPower || result.attackerPower || 0;
+  var enemyPower = result.enemyPower || result.defenderPower || 0;
+  var diff = playerPower - enemyPower;
+  var closeCall = Math.abs(diff) < 50;
+  var enemyName = result.enemyName || (result.defender ? "@".concat(result.defender) : 'Enemy');
+  return "\n    <div class=\"arena-battle-result ".concat(won ? 'victory' : 'defeat', " ").concat(closeCall ? 'close-call' : '', "\">\n      <div class=\"battle-animation\">\n        <div class=\"battle-emblem\">").concat(won ? '🏆' : '💀', "</div>\n        ").concat(closeCall ? '<div class="battle-close-call">⚡ CLOSE CALL!</div>' : '', "\n      </div>\n      <h3 class=\"battle-title ").concat(won ? 'victory-title' : 'defeat-title', "\">\n        ").concat(won ? 'VICTORY' : 'DEFEAT', "\n      </h3>\n      <div class=\"battle-vs\">").concat(won ? 'You beat' : 'You lost to', " <strong>").concat(enemyName, "</strong></div>\n      <p class=\"battle-message\">").concat(result.message || '', "</p>\n      <div class=\"battle-stats-grid\">\n        <div class=\"battle-stat-card ").concat(won ? 'win' : '', "\">\n          <span class=\"stat-label\">\u2694\uFE0F Your Power</span>\n          <span class=\"stat-value\">").concat(playerPower.toLocaleString(), "</span>\n        </div>\n        <div class=\"battle-stat-card vs-divider\">\n          <span class=\"stat-label\">\u26A1</span>\n          <span class=\"stat-value\">VS</span>\n        </div>\n        <div class=\"battle-stat-card ").concat(won ? '' : 'win', "\">\n          <span class=\"stat-label\">\uD83D\uDC79 ").concat(enemyName, "</span>\n          <span class=\"stat-value\">").concat(enemyPower.toLocaleString(), "</span>\n        </div>\n      </div>\n      <div class=\"battle-rewards\">\n        ").concat(result.expReward ? "<span class=\"reward-badge\">\u2B50 +".concat(result.expReward, " EXP</span>") : '', "\n        ").concat(result.gemsReward ? "<span class=\"reward-badge\">\uD83D\uDC8E +".concat(result.gemsReward, "</span>") : '', "\n        ").concat(result.energyReward ? "<span class=\"reward-badge\">\u26A1 +".concat(result.energyReward, "</span>") : '', "\n        ").concat(result.gemsWager ? "<span class=\"reward-badge ".concat(result.result === 'win' ? 'rating-up' : 'rating-down', "\">\uD83D\uDC8E ").concat(result.result === 'win' ? '+' : '-').concat(result.gemsWager, " Wager</span>") : '', "\n        ").concat(ratingChange ? "<span class=\"reward-badge ".concat(ratingChange > 0 ? 'rating-up' : 'rating-down', "\">\uD83D\uDCCA ").concat(ratingChange > 0 ? '+' : '').concat(ratingChange, " Rating</span>") : '', "\n        ").concat(result.cooldown ? "<span class=\"reward-badge cooldown-badge\">\u23F3 ".concat(result.cooldown, "s cooldown</span>") : '', "\n      </div>\n    </div>\n  ");
+}
+function animateBattleResult(won) {
+  var el = document.getElementById('arena-battle-result');
+  if (!el) return;
+  if (won) {
+    var _el$querySelector;
+    (_el$querySelector = el.querySelector('.battle-emblem')) === null || _el$querySelector === void 0 || _el$querySelector.animate([{
+      transform: 'scale(0) rotate(-180deg)',
+      opacity: 0
+    }, {
+      transform: 'scale(1.2) rotate(10deg)',
+      opacity: 1,
+      offset: 0.5
+    }, {
+      transform: 'scale(1) rotate(0deg)',
+      opacity: 1
+    }], {
+      duration: 600,
+      easing: 'ease-out'
+    });
+  } else {
+    var _el$querySelector2;
+    (_el$querySelector2 = el.querySelector('.battle-emblem')) === null || _el$querySelector2 === void 0 || _el$querySelector2.animate([{
+      transform: 'translateY(-20px)',
+      opacity: 0
+    }, {
+      transform: 'translateY(0)',
+      opacity: 1
+    }], {
+      duration: 400,
+      easing: 'ease-out'
+    });
+  }
+  el.scrollIntoView({
+    behavior: 'smooth'
+  });
+}
+
+},{}],58:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.bindGuardianEvents = bindGuardianEvents;
+exports.loadGuardians = loadGuardians;
+exports.renderGuardianSection = renderGuardianSection;
+exports.updateSummonButton = updateSummonButton;
+var _api = _interopRequireDefault(require("../../services/api.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+var SUMMON_COST = 50;
+var LEVELUP_BASE_COST = 10000;
+var LEVELUP_COST_MULTIPLIER = 1.5;
+function calculateLevelUpCost(level) {
+  return Math.floor(LEVELUP_BASE_COST * Math.pow(LEVELUP_COST_MULTIPLIER, level));
+}
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function renderGuardianSection(gems) {
+  return "\n    <div class=\"arena-section\" id=\"arena-guardians-section\">\n      <div class=\"arena-section-header\">\n        <h3>\uD83D\uDEE1\uFE0F My Guardians</h3>\n        <button class=\"btn btn-primary\" id=\"arena-summon-btn\">\u2728 Summon (\uD83D\uDC8E".concat(SUMMON_COST, ")</button>\n      </div>\n      ").concat(gems < SUMMON_COST ? '<p class="arena-insufficient" id="arena-summon-warning">💎 Insufficient gems! Complete quests or win battles to earn more.</p>' : '', "\n      <div id=\"arena-guardians-list\" class=\"arena-guardians-list\">\n        <p class=\"arena-loading\">Loading guardians...</p>\n      </div>\n    </div>\n  ");
+}
+function updateSummonButton(gems) {
+  var btn = document.getElementById('arena-summon-btn');
+  var warn = document.getElementById('arena-summon-warning');
+  if (!btn) return;
+  var canAfford = gems >= SUMMON_COST;
+  if (canAfford) {
+    btn.disabled = false;
+    btn.classList.remove('btn-disabled');
+    if (warn) warn.style.display = 'none';
+  } else {
+    btn.disabled = true;
+    btn.classList.add('btn-disabled');
+    if (warn) warn.style.display = 'block';
+  }
+}
+function bindGuardianEvents(arena) {
+  var _document$getElementB;
+  (_document$getElementB = document.getElementById('arena-summon-btn')) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+    var result, _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          _context.p = 0;
+          _context.n = 1;
+          return _api["default"].summonGuardian();
+        case 1:
+          result = _context.v;
+          arena.gems = result.gems;
+          arena.showNotification("\u2728 Summoned ".concat(result.guardian.name, " (").concat(result.guardian.rarity, ")"), 'success');
+          loadGuardians(arena);
+          _context.n = 3;
+          break;
+        case 2:
+          _context.p = 2;
+          _t = _context.v;
+          arena.showNotification(_t.message, 'warning');
+        case 3:
+          return _context.a(2);
+      }
+    }, _callee, null, [[0, 2]]);
+  })));
+}
+function loadGuardians(_x) {
+  return _loadGuardians.apply(this, arguments);
+}
+function _loadGuardians() {
+  _loadGuardians = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(arena) {
+    var _t4;
+    return _regenerator().w(function (_context4) {
+      while (1) switch (_context4.p = _context4.n) {
+        case 0:
+          _context4.p = 0;
+          _context4.n = 1;
+          return _api["default"].getGuardians();
+        case 1:
+          arena.guardians = _context4.v;
+          renderGuardians(arena);
+          _context4.n = 3;
+          break;
+        case 2:
+          _context4.p = 2;
+          _t4 = _context4.v;
+          document.getElementById('arena-guardians-list').innerHTML = "<p class=\"arena-error\">Failed to load guardians</p>";
+        case 3:
+          return _context4.a(2);
+      }
+    }, _callee4, null, [[0, 2]]);
+  }));
+  return _loadGuardians.apply(this, arguments);
+}
+function renderGuardians(arena) {
+  var _document$getElementB2, _document$getElementB3;
+  var list = document.getElementById('arena-guardians-list');
+  if (arena.guardians.length === 0) {
+    list.innerHTML = "<p class=\"arena-empty\">No guardians yet. Summon one!</p>";
+    return;
+  }
+  var prevSelected = arena.selectedGuardianIds || new Set();
+  arena.selectedGuardianIds = new Set();
+  list.innerHTML = "\n    <div class=\"arena-select-actions\">\n      <button class=\"btn btn-small btn-secondary\" id=\"arena-select-all\">\u2705 Select All</button>\n      <button class=\"btn btn-small btn-secondary\" id=\"arena-select-clear\">Clear</button>\n      <span class=\"arena-select-count\" id=\"arena-select-count\">0 selected</span>\n    </div>\n  " + arena.guardians.map(function (g) {
+    var cost = calculateLevelUpCost(g.level);
+    var canAfford = arena.energy >= cost;
+    var maxLevel = g.level >= 50;
+    var safeName = escapeHtml(g.name);
+    var safeRarity = escapeHtml(g.rarity);
+    var checked = prevSelected.has(g.id) ? 'checked' : '';
+    if (checked) arena.selectedGuardianIds.add(g.id);
+    return "\n    <div class=\"arena-guardian-card ".concat(g.rarity, "\" data-id=\"").concat(g.id, "\">\n      <div class=\"arena-guardian-info\">\n        <span class=\"arena-guardian-name guardian-details-trigger\" data-id=\"").concat(g.id, "\">").concat(safeName, "</span>\n        <span class=\"arena-guardian-rarity ").concat(g.rarity, "\">").concat(safeRarity, "</span>\n      </div>\n      <div class=\"arena-guardian-stats\">\n        <span>\u2764\uFE0F ").concat(g.hp, "/").concat(g.max_hp, "</span>\n        <span>\u2694\uFE0F ").concat(g.attack, "</span>\n        <span>\uD83D\uDEE1\uFE0F ").concat(g.defense, "</span>\n        <span>\u2B06\uFE0F Lv.").concat(g.level, "</span>\n      </div>\n      <div class=\"arena-guardian-actions\">\n        <input type=\"checkbox\" class=\"arena-guardian-select\" data-id=\"").concat(g.id, "\" ").concat(checked, ">\n        ").concat(maxLevel ? '<button class="btn btn-small btn-secondary" disabled>MAX</button>' : "<button class=\"btn btn-small btn-primary levelup-btn ".concat(canAfford ? '' : 'btn-disabled', "\" data-id=\"").concat(g.id, "\" ").concat(canAfford ? '' : 'disabled', ">\u26A1").concat(cost.toLocaleString(), "</button>"), "\n      </div>\n      <button class=\"btn btn-small btn-danger btn-release-row\" data-id=\"").concat(g.id, "\">\uD83D\uDDD1\uFE0F Release</button>\n    </div>\n  ");
+  }).join('');
+  (_document$getElementB2 = document.getElementById('arena-select-all')) === null || _document$getElementB2 === void 0 || _document$getElementB2.addEventListener('click', function () {
+    list.querySelectorAll('.arena-guardian-select').forEach(function (cb) {
+      cb.checked = true;
+      arena.selectedGuardianIds.add(parseInt(cb.dataset.id));
+    });
+    updateSelectCount(arena);
+  });
+  (_document$getElementB3 = document.getElementById('arena-select-clear')) === null || _document$getElementB3 === void 0 || _document$getElementB3.addEventListener('click', function () {
+    list.querySelectorAll('.arena-guardian-select').forEach(function (cb) {
+      cb.checked = false;
+    });
+    arena.selectedGuardianIds.clear();
+    updateSelectCount(arena);
+  });
+  list.querySelectorAll('.arena-guardian-select').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var id = parseInt(cb.dataset.id);
+      if (cb.checked) arena.selectedGuardianIds.add(id);else arena.selectedGuardianIds["delete"](id);
+      updateSelectCount(arena);
+    });
+  });
+  updateSelectCount(arena);
+  list.querySelectorAll('.levelup-btn').forEach(function (btn) {
+    btn.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+      var result, _t2;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.p = _context2.n) {
+          case 0:
+            _context2.p = 0;
+            _context2.n = 1;
+            return _api["default"].levelUpGuardian(parseInt(btn.dataset.id));
+          case 1:
+            result = _context2.v;
+            arena.energy = result.energy;
+            arena.showNotification("".concat(result.guardian.name, " \u2192 Lv.").concat(result.guardian.level, "! (-\u26A1").concat(result.cost.toLocaleString(), ")"), 'success');
+            loadGuardians(arena);
+            _context2.n = 3;
+            break;
+          case 2:
+            _context2.p = 2;
+            _t2 = _context2.v;
+            arena.showNotification(_t2.message, 'warning');
+          case 3:
+            return _context2.a(2);
+        }
+      }, _callee2, null, [[0, 2]]);
+    })));
+  });
+  list.addEventListener('click', function (e) {
+    var card = e.target.closest('.arena-guardian-card');
+    if (!card) return;
+    var id = parseInt(card.dataset.id);
+    if (e.target.closest('.levelup-btn') || e.target.closest('.arena-guardian-select') || e.target.closest('.btn-release-row')) return;
+    var g = arena.guardians.find(function (g) {
+      return g.id === id;
+    });
+    if (g) showGuardianDetails(g);
+  });
+  list.querySelectorAll('.btn-release-row').forEach(function (btn) {
+    btn.addEventListener('click', /*#__PURE__*/function () {
+      var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
+        var guardian, name, rarity, rarities, rarityName, warnings, confirmed, _t3;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.p = _context3.n) {
+            case 0:
+              e.stopPropagation();
+              guardian = arena.guardians.find(function (g) {
+                return g.id === parseInt(btn.dataset.id);
+              });
+              name = guardian ? guardian.name : 'this guardian';
+              rarity = guardian ? guardian.rarity : 'unknown';
+              rarities = {
+                common: 'Common',
+                uncommon: 'Uncommon',
+                rare: 'Rare',
+                epic: 'Epic',
+                legendary: 'Legendary'
+              };
+              rarityName = rarities[rarity] || rarity;
+              warnings = {
+                common: 'Are you sure? This action cannot be undone.',
+                uncommon: 'Are you sure? This action cannot be undone.',
+                rare: 'Are you sure? This Rare guardian will be lost forever!',
+                epic: '⚠️ This Epic guardian is valuable! Are you absolutely sure?',
+                legendary: '❌ LEGENDARY GUARDIAN! Are you absolutely sure you want to release this? This is permanent!'
+              };
+              _context3.n = 1;
+              return showConfirmDialog("Release ".concat(rarityName, " Guardian"), "".concat(warnings[rarity] || warnings.common));
+            case 1:
+              confirmed = _context3.v;
+              if (confirmed) {
+                _context3.n = 2;
+                break;
+              }
+              return _context3.a(2);
+            case 2:
+              _context3.p = 2;
+              _context3.n = 3;
+              return _api["default"].releaseGuardian(parseInt(btn.dataset.id));
+            case 3:
+              arena.showNotification('Guardian released', 'info');
+              loadGuardians(arena);
+              _context3.n = 5;
+              break;
+            case 4:
+              _context3.p = 4;
+              _t3 = _context3.v;
+              arena.showNotification(_t3.message, 'warning');
+            case 5:
+              return _context3.a(2);
+          }
+        }, _callee3, null, [[2, 4]]);
+      }));
+      return function (_x2) {
+        return _ref3.apply(this, arguments);
+      };
+    }());
+  });
+}
+function updateSelectCount(arena) {
+  var _arena$selectedGuardi;
+  var el = document.getElementById('arena-select-count');
+  if (el) el.textContent = "".concat(((_arena$selectedGuardi = arena.selectedGuardianIds) === null || _arena$selectedGuardi === void 0 ? void 0 : _arena$selectedGuardi.size) || 0, " selected");
+}
+function showConfirmDialog(title, message) {
+  return new Promise(function (resolve) {
+    var existing = document.querySelector('.confirm-dialog-overlay');
+    if (existing) existing.remove();
+    var overlay = document.createElement('div');
+    overlay.className = 'modal-overlay confirm-dialog-overlay';
+    overlay.innerHTML = "\n      <div class=\"modal-content confirm-dialog\">\n        <h3 style=\"margin-top:0\">".concat(title, "</h3>\n        <p style=\"color:var(--text-secondary);margin:var(--spacing-md) 0\">").concat(message, "</p>\n        <div class=\"confirm-dialog-actions\">\n          <button class=\"btn btn-danger confirm-yes\">Yes, Release</button>\n          <button class=\"btn btn-secondary confirm-no\">Cancel</button>\n        </div>\n      </div>\n    ");
+    document.body.appendChild(overlay);
+    overlay.querySelector('.confirm-yes').addEventListener('click', function () {
+      overlay.remove();
+      resolve(true);
+    });
+    overlay.querySelector('.confirm-no').addEventListener('click', function () {
+      overlay.remove();
+      resolve(false);
+    });
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) {
+        overlay.remove();
+        resolve(false);
+      }
+    });
+  });
+}
+function showGuardianDetails(g) {
+  var existing = document.querySelector('.guardian-details-overlay');
+  if (existing) existing.remove();
+  var overlay = document.createElement('div');
+  overlay.className = 'modal-overlay guardian-details-overlay';
+  var cost = calculateLevelUpCost(g.level);
+  var power = g.attack + g.defense + g.hp;
+  var maxLevel = g.level >= 50;
+  var rarityColors = {
+    common: '#9ca3af',
+    uncommon: '#10b981',
+    rare: '#3b82f6',
+    epic: '#8b5cf6',
+    legendary: '#f59e0b'
+  };
+  var color = rarityColors[g.rarity] || '#9ca3af';
+  overlay.innerHTML = "\n    <div class=\"modal-content guardian-details-modal\" style=\"border-top: 4px solid ".concat(color, "\">\n      <div class=\"guardian-details-header\" style=\"text-align:center;margin-bottom:16px\">\n        <div style=\"font-size:1.4rem;font-weight:800;color:").concat(color, "\">").concat(escapeHtml(g.name), "</div>\n        <div class=\"arena-guardian-rarity ").concat(g.rarity, "\" style=\"display:inline-block;margin-top:4px\">").concat(escapeHtml(g.rarity), "</div>\n      </div>\n      <div class=\"guardian-details-grid\">\n        <div class=\"guardian-detail-card\">\n          <span class=\"detail-label\">Level</span>\n          <span class=\"detail-value\">").concat(g.level).concat(maxLevel ? ' ⭐ MAX' : '', "</span>\n        </div>\n        <div class=\"guardian-detail-card\">\n          <span class=\"detail-label\">\u2764\uFE0F HP</span>\n          <span class=\"detail-value\">").concat(g.hp.toLocaleString(), " / ").concat(g.max_hp.toLocaleString(), "</span>\n        </div>\n        <div class=\"guardian-detail-card\">\n          <span class=\"detail-label\">\u2694\uFE0F Attack</span>\n          <span class=\"detail-value\">").concat(g.attack.toLocaleString(), "</span>\n        </div>\n        <div class=\"guardian-detail-card\">\n          <span class=\"detail-label\">\uD83D\uDEE1\uFE0F Defense</span>\n          <span class=\"detail-value\">").concat(g.defense.toLocaleString(), "</span>\n        </div>\n        <div class=\"guardian-detail-card detail-card-highlight\" style=\"border-color:").concat(color, "\">\n          <span class=\"detail-label\">\u26A1 Total Power</span>\n          <span class=\"detail-value\" style=\"color:").concat(color, "\">").concat(power.toLocaleString(), "</span>\n        </div>\n      </div>\n      <div class=\"guardian-details-footer\" style=\"margin-top:16px;text-align:center\">\n        ").concat(maxLevel ? '<p style="color:var(--text-secondary)">⭐ This guardian has reached max level!</p>' : "<p style=\"color:var(--text-secondary);font-size:0.85rem\">Next level cost: \u26A1".concat(cost.toLocaleString(), " | \u2B06\uFE0F Lv.").concat(g.level + 1, "</p>"), "\n        <button class=\"btn btn-secondary guardian-details-close\" style=\"margin-top:8px\">Close</button>\n      </div>\n    </div>\n  ");
+  document.body.appendChild(overlay);
+  overlay.querySelector('.guardian-details-close').addEventListener('click', function () {
+    return overlay.remove();
+  });
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.remove();
+  });
+}
+
+},{"../../services/api.js":20}],59:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.loadLeaderboard = loadLeaderboard;
+exports.renderLeaderboard = renderLeaderboard;
+var _api = _interopRequireDefault(require("../../services/api.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function renderLeaderboard() {
+  return "\n    <div class=\"arena-section\" id=\"arena-leaderboard-section\">\n      <div class=\"arena-section-header\">\n        <h3>\uD83C\uDFC6 Leaderboard</h3>\n        <span id=\"arena-my-rank\"></span>\n      </div>\n      <div id=\"arena-leaderboard-list\" class=\"arena-leaderboard-list\">\n        <p class=\"arena-loading\">Loading leaderboard...</p>\n      </div>\n    </div>\n  ";
+}
+function loadLeaderboard() {
+  return _loadLeaderboard.apply(this, arguments);
+}
+function _loadLeaderboard() {
+  _loadLeaderboard = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+    var _yield$Promise$all, _yield$Promise$all2, leaderboard, myRank, rankEl, list, _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          _context.p = 0;
+          _context.n = 1;
+          return Promise.all([_api["default"].getLeaderboard(20), _api["default"].getMyRank()["catch"](function () {
+            return null;
+          })]);
+        case 1:
+          _yield$Promise$all = _context.v;
+          _yield$Promise$all2 = _slicedToArray(_yield$Promise$all, 2);
+          leaderboard = _yield$Promise$all2[0];
+          myRank = _yield$Promise$all2[1];
+          rankEl = document.getElementById('arena-my-rank');
+          if (myRank) {
+            rankEl.textContent = "#".concat(myRank.rank, " | Rating: ").concat(myRank.rating, " | W:").concat(myRank.wins, " L:").concat(myRank.losses);
+          }
+          list = document.getElementById('arena-leaderboard-list');
+          list.innerHTML = "\n      <table class=\"arena-leaderboard-table\">\n        <thead>\n          <tr><th>#</th><th>Player</th><th>Rating</th><th>W/L</th><th>Power</th></tr>\n        </thead>\n        <tbody>\n          ".concat(leaderboard.entries.map(function (e, i) {
+            return "\n            <tr>\n              <td>".concat(i + 1 + leaderboard.offset, "</td>\n              <td>").concat(escapeHtml(e.username), "</td>\n              <td>").concat(e.rating, "</td>\n              <td>").concat(e.wins, "/").concat(e.losses, "</td>\n              <td>").concat(e.guardian_power, "</td>\n            </tr>\n          ");
+          }).join(''), "\n        </tbody>\n      </table>\n    ");
+          _context.n = 3;
+          break;
+        case 2:
+          _context.p = 2;
+          _t = _context.v;
+          document.getElementById('arena-leaderboard-list').innerHTML = "<p class=\"arena-error\">Failed to load leaderboard</p>";
+        case 3:
+          return _context.a(2);
+      }
+    }, _callee, null, [[0, 2]]);
+  }));
+  return _loadLeaderboard.apply(this, arguments);
+}
+
+},{"../../services/api.js":20}],60:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.renderOpponents = renderOpponents;
+var _api = _interopRequireDefault(require("../../services/api.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function renderOpponents(opponents, selectedGuardianIds, guardians, arena) {
+  var list = document.getElementById('arena-opponents-list');
+  if (opponents.length === 0) {
+    list.innerHTML = "<p class=\"arena-empty\">No opponents found. Try again later!</p>";
+    return;
+  }
+  var playerPower = selectedGuardianIds.reduce(function (sum, id) {
+    var g = guardians.find(function (g) {
+      return g.id === id;
+    });
+    return sum + (g ? g.attack + g.defense + g.hp : 0);
+  }, 0);
+  list.innerHTML = "\n    <div class=\"arena-opponents-header\">\n      <h4>Select opponent</h4>\n      <span class=\"arena-player-power\">Your Power: \u26A1".concat(playerPower.toLocaleString(), "</span>\n    </div>\n    <div class=\"arena-opponents-grid\">\n      ").concat(opponents.map(function (o) {
+    var oppPower = o.guardian_power || 0;
+    var diff = playerPower - oppPower;
+    var difficulty, diffLabel, diffClass;
+    if (oppPower === 0) {
+      difficulty = '❓';
+      diffLabel = 'Unknown';
+      diffClass = 'diff-unknown';
+    } else if (diff > 200) {
+      difficulty = '🟢';
+      diffLabel = 'Easy';
+      diffClass = 'diff-easy';
+    } else if (diff > -100) {
+      difficulty = '🟡';
+      diffLabel = 'Fair';
+      diffClass = 'diff-fair';
+    } else {
+      difficulty = '🔴';
+      diffLabel = 'Hard';
+      diffClass = 'diff-hard';
+    }
+    return "\n        <div class=\"arena-opponent-card ".concat(diffClass, "\">\n          <div class=\"arena-opponent-info\">\n            <strong>").concat(escapeHtml(o.username), "</strong>\n            <span>Rating: ").concat(o.rating, "</span>\n            <span>Power: ").concat(oppPower.toLocaleString() || 'N/A', "</span>\n            <span>W:").concat(o.wins, " L:").concat(o.losses, "</span>\n            <span class=\"arena-diff-badge ").concat(diffClass, "\">").concat(difficulty, " ").concat(diffLabel, "</span>\n          </div>\n          <button class=\"btn btn-danger btn-small challenge-btn\" data-defender=\"").concat(o.user_id, "\">Challenge!</button>\n        </div>\n      ");
+  }).join(''), "\n    </div>\n  ");
+  list.querySelectorAll('.challenge-btn').forEach(function (btn) {
+    btn.addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+      var result, _err$data, _t;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.p = _context.n) {
+          case 0:
+            btn.disabled = true;
+            _context.p = 1;
+            _context.n = 2;
+            return _api["default"].battlePvP(selectedGuardianIds, parseInt(btn.dataset.defender));
+          case 2:
+            result = _context.v;
+            arena.onBattleResult(result, 'pvp');
+            _context.n = 4;
+            break;
+          case 3:
+            _context.p = 3;
+            _t = _context.v;
+            btn.disabled = false;
+            if ((_err$data = _t.data) !== null && _err$data !== void 0 && _err$data.cooldown) {
+              arena.setCooldown('pvp', _t.data.cooldown);
+            }
+            arena.showNotification(_t.message, 'warning');
+          case 4:
+            return _context.a(2);
+        }
+      }, _callee, null, [[1, 3]]);
+    })));
+  });
+}
+
+},{"../../services/api.js":20}],61:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22330,7 +22315,7 @@ var ResourceDisplay = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = ResourceDisplay;
 
-},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":62,"../../utils/Formatters.js":63}],57:[function(require,module,exports){
+},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":67,"../../utils/Formatters.js":68}],62:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22620,7 +22605,7 @@ var StructureCard = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = StructureCard;
 
-},{"../../core/StateManager.js":8,"../../systems/StructureSystem.js":33,"../../utils/EventBus.js":62,"../../utils/Formatters.js":63}],58:[function(require,module,exports){
+},{"../../core/StateManager.js":8,"../../systems/StructureSystem.js":32,"../../utils/EventBus.js":67,"../../utils/Formatters.js":68}],63:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -22747,7 +22732,7 @@ var UpgradeQueueDisplay = /*#__PURE__*/function () {
   }, {
     key: "startUpdateLoop",
     value: function startUpdateLoop() {
-      setInterval(function () {
+      this._updateInterval = setInterval(function () {
         var timeEl = document.getElementById('queue-time-remaining');
         if (timeEl) {
           var remainingTime = _UpgradeQueueSystem["default"].getRemainingTime();
@@ -22760,6 +22745,14 @@ var UpgradeQueueDisplay = /*#__PURE__*/function () {
         }
       }, 1000);
     }
+  }, {
+    key: "destroy",
+    value: function destroy() {
+      if (this._updateInterval) {
+        clearInterval(this._updateInterval);
+        this._updateInterval = null;
+      }
+    }
   }]);
 }(); // Global function for cancel button
 window.cancelQueuedUpgrade = function (upgradeKey) {
@@ -22769,7 +22762,7 @@ window.cancelQueuedUpgrade = function (upgradeKey) {
 };
 var _default = exports["default"] = UpgradeQueueDisplay;
 
-},{"../../systems/UpgradeQueueSystem.js":35,"../../systems/UpgradeSystem.js":36,"../../utils/EventBus.js":62,"../../utils/Formatters.js":63}],59:[function(require,module,exports){
+},{"../../systems/UpgradeQueueSystem.js":34,"../../systems/UpgradeSystem.js":35,"../../utils/EventBus.js":67,"../../utils/Formatters.js":68}],64:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -23190,7 +23183,7 @@ var DailySpinGame = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new DailySpinGame();
 
-},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":62,"../../utils/Logger.js":64}],60:[function(require,module,exports){
+},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":67,"../../utils/Logger.js":69}],65:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -23525,7 +23518,7 @@ var Game2048 = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = new Game2048();
 
-},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":62,"../../utils/Logger.js":64}],61:[function(require,module,exports){
+},{"../../api/ResourceAPI.js":2,"../../core/StateManager.js":8,"../../utils/EventBus.js":67,"../../utils/Logger.js":69}],66:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24341,7 +24334,7 @@ var Match3Game = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = Match3Game;
 
-},{"../../utils/EventBus.js":62,"../../utils/Logger.js":64}],62:[function(require,module,exports){
+},{"../../utils/EventBus.js":67,"../../utils/Logger.js":69}],67:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24389,15 +24382,6 @@ var EventBus = /*#__PURE__*/function () {
     value: function on(event, callback) {
       var _this = this;
       var context = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
-      // --- START FIX PERMANENT ---
-      // BLOCĂM ORICE ALT LISTENER PENTRU 'notification:show' DUPĂ CE PRIMUL S-A ÎNREGISTRAT
-      if (event === 'notification:show' && this.events.has('notification:show')) {
-        console.warn("🛡️ BLOCAT! Am prevenit înregistrarea listener-ului duplicat/problematic pentru 'notification:show'.");
-        // Pur și simplu nu înregistrăm acest al doilea listener și returnăm o funcție goală.
-        return function () {};
-      }
-      // --- SFÂRȘIT FIX PERMANENT ---
-
       if (!this.events.has(event)) {
         this.events.set(event, []);
       }
@@ -24514,7 +24498,7 @@ var EventBus = /*#__PURE__*/function () {
 var eventBus = new EventBus();
 var _default = exports["default"] = eventBus;
 
-},{"../config.js":3}],63:[function(require,module,exports){
+},{"../config.js":3}],68:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24702,7 +24686,7 @@ var Formatters = /*#__PURE__*/function () {
 }();
 var _default = exports["default"] = Formatters;
 
-},{}],64:[function(require,module,exports){
+},{}],69:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -24885,49 +24869,7 @@ var Logger = /*#__PURE__*/function () {
 var logger = new Logger();
 var _default = exports["default"] = logger;
 
-},{"../config.js":3}],65:[function(require,module,exports){
-"use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports["default"] = void 0;
-exports.showNotification = showNotification;
-var _NotificationManager = _interopRequireDefault(require("../systems/NotificationManager.js"));
-var _NotificationConfig = require("../config/NotificationConfig.js");
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
-/**
- * Wrapper pentru notificări - folosește configurarea
- */
-
-function showNotification(type, _ref) {
-  var title = _ref.title,
-    message = _ref.message,
-    _ref$description = _ref.description,
-    description = _ref$description === void 0 ? '' : _ref$description;
-  // Verifică dacă ar trebui să apară
-  if (!(0, _NotificationConfig.shouldShowNotification)(type)) {
-    return;
-  }
-  var config = _NotificationConfig.NOTIFICATION_CONFIG[type];
-  _NotificationManager["default"].show({
-    type: config.priority >= 3 ? type : 'info',
-    title: title,
-    message: message,
-    description: description,
-    duration: config.duration
-  });
-}
-
-// Export pentru compatibilitate
-var _default = exports["default"] = {
-  show: showNotification,
-  clear: function clear() {
-    return _NotificationManager["default"].clearAll();
-  }
-};
-
-},{"../config/NotificationConfig.js":4,"../systems/NotificationManager.js":28}],66:[function(require,module,exports){
+},{"../config.js":3}],70:[function(require,module,exports){
 
 /**
  * Expose `Emitter`.
@@ -25105,7 +25047,7 @@ Emitter.prototype.hasListeners = function(event){
   return !! this.listeners(event).length;
 };
 
-},{}],67:[function(require,module,exports){
+},{}],71:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.hasCORS = void 0;
@@ -25121,7 +25063,7 @@ catch (err) {
 }
 exports.hasCORS = value;
 
-},{}],68:[function(require,module,exports){
+},{}],72:[function(require,module,exports){
 "use strict";
 // imported from https://github.com/galkn/querystring
 /**
@@ -25161,7 +25103,7 @@ function decode(qs) {
     return qry;
 }
 
-},{}],69:[function(require,module,exports){
+},{}],73:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.parse = parse;
@@ -25230,7 +25172,7 @@ function queryKey(uri, query) {
     return data;
 }
 
-},{}],70:[function(require,module,exports){
+},{}],74:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.defaultBinaryType = exports.globalThisShim = exports.nextTick = void 0;
@@ -25258,7 +25200,7 @@ exports.globalThisShim = (() => {
 exports.defaultBinaryType = "arraybuffer";
 function createCookieJar() { }
 
-},{}],71:[function(require,module,exports){
+},{}],75:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebTransport = exports.WebSocket = exports.NodeWebSocket = exports.XHR = exports.NodeXHR = exports.Fetch = exports.nextTick = exports.parse = exports.installTimerFunctions = exports.transports = exports.TransportError = exports.Transport = exports.protocol = exports.SocketWithUpgrade = exports.SocketWithoutUpgrade = exports.Socket = void 0;
@@ -25292,7 +25234,7 @@ Object.defineProperty(exports, "WebSocket", { enumerable: true, get: function ()
 var webtransport_js_1 = require("./transports/webtransport.js");
 Object.defineProperty(exports, "WebTransport", { enumerable: true, get: function () { return webtransport_js_1.WT; } });
 
-},{"./contrib/parseuri.js":69,"./globals.node.js":70,"./socket.js":72,"./transport.js":73,"./transports/index.js":74,"./transports/polling-fetch.js":75,"./transports/polling-xhr.js":76,"./transports/polling-xhr.node.js":76,"./transports/websocket.js":78,"./transports/websocket.node.js":78,"./transports/webtransport.js":79,"./util.js":80}],72:[function(require,module,exports){
+},{"./contrib/parseuri.js":73,"./globals.node.js":74,"./socket.js":76,"./transport.js":77,"./transports/index.js":78,"./transports/polling-fetch.js":79,"./transports/polling-xhr.js":80,"./transports/polling-xhr.node.js":80,"./transports/websocket.js":82,"./transports/websocket.node.js":82,"./transports/webtransport.js":83,"./util.js":84}],76:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26060,7 +26002,7 @@ class Socket extends SocketWithUpgrade {
 }
 exports.Socket = Socket;
 
-},{"./contrib/parseqs.js":68,"./contrib/parseuri.js":69,"./globals.node.js":70,"./transports/index.js":74,"./util.js":80,"@socket.io/component-emitter":66,"debug":81,"engine.io-parser":88}],73:[function(require,module,exports){
+},{"./contrib/parseqs.js":72,"./contrib/parseuri.js":73,"./globals.node.js":74,"./transports/index.js":78,"./util.js":84,"@socket.io/component-emitter":70,"debug":85,"engine.io-parser":92}],77:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26215,7 +26157,7 @@ class Transport extends component_emitter_1.Emitter {
 }
 exports.Transport = Transport;
 
-},{"./contrib/parseqs.js":68,"./util.js":80,"@socket.io/component-emitter":66,"debug":81,"engine.io-parser":88}],74:[function(require,module,exports){
+},{"./contrib/parseqs.js":72,"./util.js":84,"@socket.io/component-emitter":70,"debug":85,"engine.io-parser":92}],78:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.transports = void 0;
@@ -26228,7 +26170,7 @@ exports.transports = {
     polling: polling_xhr_node_js_1.XHR,
 };
 
-},{"./polling-xhr.node.js":76,"./websocket.node.js":78,"./webtransport.js":79}],75:[function(require,module,exports){
+},{"./polling-xhr.node.js":80,"./websocket.node.js":82,"./webtransport.js":83}],79:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Fetch = void 0;
@@ -26290,7 +26232,7 @@ class Fetch extends polling_js_1.Polling {
 }
 exports.Fetch = Fetch;
 
-},{"./polling.js":77}],76:[function(require,module,exports){
+},{"./polling.js":81}],80:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26577,7 +26519,7 @@ function newRequest(opts) {
     }
 }
 
-},{"../contrib/has-cors.js":67,"../globals.node.js":70,"../util.js":80,"./polling.js":77,"@socket.io/component-emitter":66,"debug":81}],77:[function(require,module,exports){
+},{"../contrib/has-cors.js":71,"../globals.node.js":74,"../util.js":84,"./polling.js":81,"@socket.io/component-emitter":70,"debug":85}],81:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26744,7 +26686,7 @@ class Polling extends transport_js_1.Transport {
 }
 exports.Polling = Polling;
 
-},{"../transport.js":73,"../util.js":80,"debug":81,"engine.io-parser":88}],78:[function(require,module,exports){
+},{"../transport.js":77,"../util.js":84,"debug":85,"engine.io-parser":92}],82:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26882,7 +26824,7 @@ class WS extends BaseWS {
 }
 exports.WS = WS;
 
-},{"../globals.node.js":70,"../transport.js":73,"../util.js":80,"debug":81,"engine.io-parser":88}],79:[function(require,module,exports){
+},{"../globals.node.js":74,"../transport.js":77,"../util.js":84,"debug":85,"engine.io-parser":92}],83:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -26978,7 +26920,7 @@ class WT extends transport_js_1.Transport {
 }
 exports.WT = WT;
 
-},{"../globals.node.js":70,"../transport.js":73,"debug":81,"engine.io-parser":88}],80:[function(require,module,exports){
+},{"../globals.node.js":74,"../transport.js":77,"debug":85,"engine.io-parser":92}],84:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.pick = pick;
@@ -27045,7 +26987,7 @@ function randomString() {
         Math.random().toString(36).substring(2, 5));
 }
 
-},{"./globals.node.js":70}],81:[function(require,module,exports){
+},{"./globals.node.js":74}],85:[function(require,module,exports){
 (function (process){(function (){
 /* eslint-env browser */
 
@@ -27321,7 +27263,7 @@ formatters.j = function (v) {
 };
 
 }).call(this)}).call(this,require('_process'))
-},{"./common":82,"_process":89}],82:[function(require,module,exports){
+},{"./common":86,"_process":93}],86:[function(require,module,exports){
 
 /**
  * This is the common logic for both the Node.js and web browser
@@ -27615,7 +27557,7 @@ function setup(env) {
 
 module.exports = setup;
 
-},{"ms":83}],83:[function(require,module,exports){
+},{"ms":87}],87:[function(require,module,exports){
 /**
  * Helpers.
  */
@@ -27779,7 +27721,7 @@ function plural(ms, msAbs, n, name) {
   return Math.round(ms / n) + ' ' + name + (isPlural ? 's' : '');
 }
 
-},{}],84:[function(require,module,exports){
+},{}],88:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ERROR_PACKET = exports.PACKET_TYPES_REVERSE = exports.PACKET_TYPES = void 0;
@@ -27800,7 +27742,7 @@ Object.keys(PACKET_TYPES).forEach((key) => {
 const ERROR_PACKET = { type: "error", data: "parser error" };
 exports.ERROR_PACKET = ERROR_PACKET;
 
-},{}],85:[function(require,module,exports){
+},{}],89:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decode = exports.encode = void 0;
@@ -27850,7 +27792,7 @@ const decode = (base64) => {
 };
 exports.decode = decode;
 
-},{}],86:[function(require,module,exports){
+},{}],90:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decodePacket = void 0;
@@ -27918,7 +27860,7 @@ const mapBinary = (data, binaryType) => {
     }
 };
 
-},{"./commons.js":84,"./contrib/base64-arraybuffer.js":85}],87:[function(require,module,exports){
+},{"./commons.js":88,"./contrib/base64-arraybuffer.js":89}],91:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.encodePacket = void 0;
@@ -27992,7 +27934,7 @@ function encodePacketToBinary(packet, callback) {
     });
 }
 
-},{"./commons.js":84}],88:[function(require,module,exports){
+},{"./commons.js":88}],92:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decodePayload = exports.decodePacket = exports.encodePayload = exports.encodePacket = exports.protocol = void 0;
@@ -28158,7 +28100,7 @@ function createPacketDecoderStream(maxPayload, binaryType) {
 }
 exports.protocol = 4;
 
-},{"./commons.js":84,"./decodePacket.js":86,"./encodePacket.js":87}],89:[function(require,module,exports){
+},{"./commons.js":88,"./decodePacket.js":90,"./encodePacket.js":91}],93:[function(require,module,exports){
 // shim for using process in browser
 var process = module.exports = {};
 
@@ -28344,7 +28286,7 @@ process.chdir = function (dir) {
 };
 process.umask = function() { return 0; };
 
-},{}],90:[function(require,module,exports){
+},{}],94:[function(require,module,exports){
 "use strict";
 /**
  * Initialize backoff timer with `opts`.
@@ -28415,7 +28357,7 @@ Backoff.prototype.setJitter = function (jitter) {
     this.jitter = jitter;
 };
 
-},{}],91:[function(require,module,exports){
+},{}],95:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -28493,7 +28435,7 @@ Object.defineProperty(exports, "WebTransport", { enumerable: true, get: function
 
 module.exports = lookup;
 
-},{"./manager.js":92,"./socket.js":94,"./url.js":95,"debug":96,"engine.io-client":71,"socket.io-parser":100}],92:[function(require,module,exports){
+},{"./manager.js":96,"./socket.js":98,"./url.js":99,"debug":100,"engine.io-client":75,"socket.io-parser":104}],96:[function(require,module,exports){
 "use strict";
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
@@ -28911,7 +28853,7 @@ class Manager extends component_emitter_1.Emitter {
 }
 exports.Manager = Manager;
 
-},{"./contrib/backo2.js":90,"./on.js":93,"./socket.js":94,"@socket.io/component-emitter":66,"debug":96,"engine.io-client":71,"socket.io-parser":100}],93:[function(require,module,exports){
+},{"./contrib/backo2.js":94,"./on.js":97,"./socket.js":98,"@socket.io/component-emitter":70,"debug":100,"engine.io-client":75,"socket.io-parser":104}],97:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.on = on;
@@ -28922,7 +28864,7 @@ function on(obj, ev, fn) {
     };
 }
 
-},{}],94:[function(require,module,exports){
+},{}],98:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -29833,7 +29775,7 @@ class Socket extends component_emitter_1.Emitter {
 }
 exports.Socket = Socket;
 
-},{"./on.js":93,"@socket.io/component-emitter":66,"debug":96,"socket.io-parser":100}],95:[function(require,module,exports){
+},{"./on.js":97,"@socket.io/component-emitter":70,"debug":100,"socket.io-parser":104}],99:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -29904,13 +29846,13 @@ function url(uri, path = "", loc) {
     return obj;
 }
 
-},{"debug":96,"engine.io-client":71}],96:[function(require,module,exports){
-arguments[4][81][0].apply(exports,arguments)
-},{"./common":97,"_process":89,"dup":81}],97:[function(require,module,exports){
-arguments[4][82][0].apply(exports,arguments)
-},{"dup":82,"ms":98}],98:[function(require,module,exports){
-arguments[4][83][0].apply(exports,arguments)
-},{"dup":83}],99:[function(require,module,exports){
+},{"debug":100,"engine.io-client":75}],100:[function(require,module,exports){
+arguments[4][85][0].apply(exports,arguments)
+},{"./common":101,"_process":93,"dup":85}],101:[function(require,module,exports){
+arguments[4][86][0].apply(exports,arguments)
+},{"dup":86,"ms":102}],102:[function(require,module,exports){
+arguments[4][87][0].apply(exports,arguments)
+},{"dup":87}],103:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deconstructPacket = deconstructPacket;
@@ -30002,7 +29944,7 @@ function _reconstructPacket(data, buffers) {
     return data;
 }
 
-},{"./is-binary.js":101}],100:[function(require,module,exports){
+},{"./is-binary.js":105}],104:[function(require,module,exports){
 "use strict";
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -30370,7 +30312,7 @@ function isPacketValid(packet) {
         isDataValid(packet.type, packet.data));
 }
 
-},{"./binary.js":99,"./is-binary.js":101,"@socket.io/component-emitter":66,"debug":102}],101:[function(require,module,exports){
+},{"./binary.js":103,"./is-binary.js":105,"@socket.io/component-emitter":70,"debug":106}],105:[function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isBinary = isBinary;
@@ -30426,10 +30368,10 @@ function hasBinary(obj, toJSON) {
     return false;
 }
 
-},{}],102:[function(require,module,exports){
-arguments[4][81][0].apply(exports,arguments)
-},{"./common":103,"_process":89,"dup":81}],103:[function(require,module,exports){
-arguments[4][82][0].apply(exports,arguments)
-},{"dup":82,"ms":104}],104:[function(require,module,exports){
-arguments[4][83][0].apply(exports,arguments)
-},{"dup":83}]},{},[19]);
+},{}],106:[function(require,module,exports){
+arguments[4][85][0].apply(exports,arguments)
+},{"./common":107,"_process":93,"dup":85}],107:[function(require,module,exports){
+arguments[4][86][0].apply(exports,arguments)
+},{"dup":86,"ms":108}],108:[function(require,module,exports){
+arguments[4][87][0].apply(exports,arguments)
+},{"dup":87}]},{},[19]);

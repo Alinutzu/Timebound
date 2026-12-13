@@ -6,7 +6,7 @@ import CONFIG from '../config.js';
 import stateManager from './StateManager.js';
 import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
-import resourceManager from './ResourceManager.js';
+import lifecycleManager from './LifecycleManager.js';
 import realmSystem from '../systems/RealmSystem.js';
 import upgradeSystem from '../systems/UpgradeSystem.js';
 import guardianSystem from '../systems/GuardianSystem.js';
@@ -17,6 +17,10 @@ class TickManager {
     this.tickInterval = null;
     this.lastTick = Date.now();
     this.tickCount = 0;
+    
+    // Milestone notification tracking
+    this.notifiedEnergyPerSec = new Set();
+    this.notifiedLifetime = new Set();
     this.deltaTime = 0;
     
     // Performance tracking
@@ -42,7 +46,7 @@ class TickManager {
     this.lastTick = Date.now();
     
     // Use setInterval for consistent timing
-    this.tickInterval = resourceManager.setInterval(() => {
+    this.tickInterval = lifecycleManager.setInterval(() => {
       this.tick();
     }, CONFIG.TICK_RATE, 'GameLoop');
     
@@ -59,7 +63,7 @@ class TickManager {
     this.isRunning = false;
     
     if (this.tickInterval) {
-      resourceManager.clearInterval(this.tickInterval);
+      lifecycleManager.clearInterval(this.tickInterval);
       this.tickInterval = null;
     }
     
@@ -98,6 +102,9 @@ class TickManager {
       
       // Update statistics
       this.updateStatistics();
+      
+      // Check milestones for in-game notifications
+      this.checkMilestones();
       
       this.tickCount++;
       
@@ -280,6 +287,42 @@ class TickManager {
         amount: deltaMs
       }
     });
+  }
+  
+  /**
+   * Check and notify milestones
+   */
+  checkMilestones() {
+    const state = stateManager.getState();
+    
+    const energyPerSec = state.production.energy || 0;
+    const energyMilestones = [1000, 10000, 100000, 1000000];
+    for (const m of energyMilestones) {
+      if (energyPerSec >= m && !this.notifiedEnergyPerSec.has(m)) {
+        this.notifiedEnergyPerSec.add(m);
+        eventBus.emit('notification:show', {
+          type: 'milestone',
+          title: '⚡ Production Milestone!',
+          message: `You reached ${m.toLocaleString()} energy/s!`,
+          duration: 5000
+        });
+      }
+    }
+    
+    const lifetime = state.ascension.lifetimeEnergy || 0;
+    const lifetimeMilestones = [1000000, 10000000, 100000000];
+    for (const m of lifetimeMilestones) {
+      if (lifetime >= m && !this.notifiedLifetime.has(m)) {
+        this.notifiedLifetime.add(m);
+        const label = m === 100000000 ? 'Ascension available! ✨' : `${(m/1e6).toFixed(0)}M Lifetime Energy`;
+        eventBus.emit('notification:show', {
+          type: 'milestone',
+          title: '🌟 Lifetime Milestone!',
+          message: label,
+          duration: 6000
+        });
+      }
+    }
   }
   
   /**

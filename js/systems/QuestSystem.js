@@ -574,9 +574,8 @@ if (quest.rewards.gems && luckyChance > 0 && Math.random() < luckyChance) {
   resetDaily() {
     const state = stateManager.getState();
     
-    // Reset daily counter
-    state.quests.completedToday = 0;
-    state.quests.lastReset = Date.now();
+    // Reset daily counter (via dispatch, not direct mutation)
+    stateManager.dispatch({ type: 'RESET_DAILY_QUESTS' });
     
     // Generate new quests if needed
     if (state.quests.active.length < this.maxActiveQuests) {

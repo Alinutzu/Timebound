@@ -202,7 +202,8 @@ class StateManager {
       tutorial: {
         completed: false,
         currentStep: 0,
-        skipped: false
+        skipped: false,
+        rewardClaimed: false
       }
     };
   }
@@ -1087,7 +1088,8 @@ case 'DAILY_REWARD_MODAL_SHOWN':
           tutorial: {
             ...state.tutorial,
             completed: true,
-            completedAt: Date.now()
+            completedAt: Date.now(),
+            rewardClaimed: true
           }
         };
       
@@ -1107,7 +1109,9 @@ case 'DAILY_REWARD_MODAL_SHOWN':
           tutorial: {
             completed: false,
             skipped: false,
-            currentStep: 0
+            currentStep: 0,
+            // Keep the reward flag, so a replay cannot farm gems
+            rewardClaimed: state.tutorial.rewardClaimed === true
           }
         };
       

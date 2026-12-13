@@ -1906,7 +1906,8 @@ var StateManager = /*#__PURE__*/function () {
         tutorial: {
           completed: false,
           currentStep: 0,
-          skipped: false
+          skipped: false,
+          rewardClaimed: false
         }
       };
     }
@@ -2541,7 +2542,8 @@ var StateManager = /*#__PURE__*/function () {
           return _objectSpread(_objectSpread({}, state), {}, {
             tutorial: _objectSpread(_objectSpread({}, state.tutorial), {}, {
               completed: true,
-              completedAt: Date.now()
+              completedAt: Date.now(),
+              rewardClaimed: true
             })
           });
         case 'SKIP_TUTORIAL':
@@ -2556,7 +2558,9 @@ var StateManager = /*#__PURE__*/function () {
             tutorial: {
               completed: false,
               skipped: false,
-              currentStep: 0
+              currentStep: 0,
+              // Keep the reward flag, so a replay cannot farm gems
+              rewardClaimed: state.tutorial.rewardClaimed === true
             }
           });
 
@@ -15794,7 +15798,7 @@ var TutorialSystem = /*#__PURE__*/function () {
         target: null,
         position: 'center',
         onComplete: function onComplete() {
-          _this.completeTutorial();
+          _this.complete();
         }
       }];
     }
@@ -16121,14 +16125,16 @@ var TutorialSystem = /*#__PURE__*/function () {
       this.active = false;
       this.hideSpotlight();
 
-      // Give completion reward
-      _ResourceAPI["default"].add('gems', 500);
+      // The 500 gem reward is given once, so replaying cannot farm gems
+      var alreadyRewarded = _StateManager["default"].getState().tutorial.rewardClaimed === true;
       _StateManager["default"].dispatch({
         type: 'COMPLETE_TUTORIAL'
       });
       _Logger["default"].info('TutorialSystem', 'Tutorial completed');
       _EventBus["default"].emit('tutorial:completed');
       _EventBus["default"].emit('tutorial:hide-tooltip');
+      if (alreadyRewarded) return;
+      _ResourceAPI["default"].add('gems', 500);
 
       // Show completion notification
       _EventBus["default"].emit('notification:show', {

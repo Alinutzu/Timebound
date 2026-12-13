@@ -214,7 +214,7 @@ class TutorialSystem {
         target: null,
         position: 'center',
         onComplete: () => {
-          this.completeTutorial();
+          this.complete();
         }
       }
     ];
@@ -541,8 +541,8 @@ class TutorialSystem {
     this.active = false;
     this.hideSpotlight();
     
-    // Give completion reward
-    resourceApi.add('gems', 500);
+    // The 500 gem reward is given once, so replaying cannot farm gems
+    const alreadyRewarded = stateManager.getState().tutorial.rewardClaimed === true;
     
     stateManager.dispatch({
       type: 'COMPLETE_TUTORIAL'
@@ -552,6 +552,10 @@ class TutorialSystem {
     
     eventBus.emit('tutorial:completed');
     eventBus.emit('tutorial:hide-tooltip');
+    
+    if (alreadyRewarded) return;
+    
+    resourceApi.add('gems', 500);
     
     // Show completion notification
     eventBus.emit('notification:show', {

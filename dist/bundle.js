@@ -10887,14 +10887,7 @@ var BossSystem = /*#__PURE__*/function () {
         rewards: rewards
       });
 
-      // Update statistics
-      _StateManager["default"].dispatch({
-        type: 'INCREMENT_STATISTIC',
-        payload: {
-          key: 'bossesDefeated',
-          amount: 1
-        }
-      });
+      // Note: statistics.bossesDefeated is incremented by the DEFEAT_BOSS reducer.
 
       // Trigger achievements
       if (boss.achievements) {
@@ -10960,7 +10953,7 @@ var BossSystem = /*#__PURE__*/function () {
         });
         if (availableGuardians.length > 0) {
           var guardianKey = availableGuardians[Math.floor(Math.random() * availableGuardians.length)];
-          var guardianData = guardianPool[guardianKey];
+          var guardianData = _guardians.GUARDIAN_POOL[guardianKey];
           var _RARITIES$rarity$bonu = _slicedToArray(_guardians.RARITIES[rarity].bonusRange, 2),
             min = _RARITIES$rarity$bonu[0],
             max = _RARITIES$rarity$bonu[1];

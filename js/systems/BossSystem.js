@@ -334,12 +334,8 @@ class BossSystem {
       rewards
     });
     
-    // Update statistics
-    stateManager.dispatch({
-      type: 'INCREMENT_STATISTIC',
-      payload: { key: 'bossesDefeated', amount: 1 }
-    });
-    
+        // Note: statistics.bossesDefeated is incremented by the DEFEAT_BOSS reducer.
+
     // Trigger achievements
     if (boss.achievements) {
       for (let achievementKey of boss.achievements) {
@@ -381,7 +377,7 @@ class BossSystem {
       
       if (availableGuardians.length > 0) {
         const guardianKey = availableGuardians[Math.floor(Math.random() * availableGuardians.length)];
-        const guardianData = guardianPool[guardianKey];
+        const guardianData = GUARDIAN_POOL[guardianKey];
         
         const [min, max] = RARITIES[rarity].bonusRange;
         const bonus = Math.floor(Math.random() * (max - min + 1)) + min;

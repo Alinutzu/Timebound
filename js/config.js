@@ -17,7 +17,7 @@ const CONFIG = {
   
   // Debug
   DEBUG_MODE: false,
-  ENABLE_CHEATS: true, // Production only
+  ENABLE_CHEATS: false, // Off for players. Tests enable cheats with the localStorage flag "timebound_cheats".
   LOG_LEVEL: 'info', // 'error', 'warn', 'info', 'debug'
   
   // UI

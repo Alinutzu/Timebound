@@ -498,15 +498,26 @@ if (document.readyState === 'loading') {
     initApp();
 }
 
+// Cheats are off for players. Automated tests turn them on by setting the
+// localStorage flag "timebound_cheats" before the game loads.
+const CHEATS_ENABLED = (() => {
+    if (CONFIG.DEBUG_MODE || CONFIG.ENABLE_CHEATS) return true;
+    try {
+        return localStorage.getItem('timebound_cheats') === '1';
+    } catch (error) {
+        return false;
+    }
+})();
+
 // Make game available globally in debug/cheat mode
-if (CONFIG.DEBUG_MODE || CONFIG.ENABLE_CHEATS) {
+if (CHEATS_ENABLED) {
     window.game = game;
     window.eventBus = eventBus;
     window.stateManager = stateManager;
     window.logger = logger;
     window.tickManager = tickManager;
     window.resourceApi = resourceApi;
-    
+
     // In-game cheat menu
     new CheatMenu();
     

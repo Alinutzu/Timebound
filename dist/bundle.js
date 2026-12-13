@@ -555,8 +555,8 @@ var CONFIG = {
 
   // Debug
   DEBUG_MODE: false,
-  ENABLE_CHEATS: true,
-  // Production only
+  ENABLE_CHEATS: false,
+  // Off for players. Tests enable cheats with the localStorage flag "timebound_cheats".
   LOG_LEVEL: 'info',
   // 'error', 'warn', 'info', 'debug'
 
@@ -8854,8 +8854,19 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
+// Cheats are off for players. Automated tests turn them on by setting the
+// localStorage flag "timebound_cheats" before the game loads.
+var CHEATS_ENABLED = function () {
+  if (_config["default"].DEBUG_MODE || _config["default"].ENABLE_CHEATS) return true;
+  try {
+    return localStorage.getItem('timebound_cheats') === '1';
+  } catch (error) {
+    return false;
+  }
+}();
+
 // Make game available globally in debug/cheat mode
-if (_config["default"].DEBUG_MODE || _config["default"].ENABLE_CHEATS) {
+if (CHEATS_ENABLED) {
   window.game = _Game["default"];
   window.eventBus = _EventBus["default"];
   window.stateManager = _StateManager["default"];

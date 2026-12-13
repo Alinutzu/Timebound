@@ -9,6 +9,7 @@ import eventBus from '../utils/EventBus.js';
 import logger from '../utils/Logger.js';
 import lifecycleManager from '../core/LifecycleManager.js';
 import resourceApi from '../api/ResourceAPI.js';
+import guardianSystem from './GuardianSystem.js';
 
 class AchievementSystem {
   constructor() {
@@ -187,6 +188,12 @@ class AchievementSystem {
     }
     
     for (let [resource, amount] of Object.entries(rewards)) {
+      // Guardian rewards are objects, not resource amounts
+      if (resource === 'legendaryGuardian') {
+        guardianSystem.grantGuaranteed(amount?.rarity || 'legendary', 1);
+        continue;
+      }
+      
       resourceApi.add(resource, amount);
       
       // Track gem earnings
@@ -209,6 +216,7 @@ class AchievementSystem {
     // ✅ Show success notification
     const rewardText = Object.entries(rewards)
       .map(([r, a]) => {
+        if (r === 'legendaryGuardian') return '1 🐉 legendary guardian';
         const icons = { gems: '💎', crystals: '💠', energy: '⚡', timeShards: '⏰' };
         return `${a} ${icons[r] || r}`;
       })

@@ -27,3 +27,9 @@ AUDIT_PHASE_A.md
 test-results/
 playwright-report/
 .playwright/
+
+# Local end-to-end tests and their configs (not shipped)
+e2e/
+scripts/
+playwright.config.js
+playwright.balance.config.js

@@ -567,6 +567,41 @@ class GuardianSystem {
   }
 
   /**
+   * Grant guardians of a fixed rarity, ignoring gems (rewards, packs)
+   */
+  grantGuaranteed(rarity = 'legendary', count = 1) {
+    const MAX_GUARDIANS = 20;
+    const granted = [];
+
+    for (let i = 0; i < count; i++) {
+      if (this.getGuardians().length >= MAX_GUARDIANS) {
+        logger.warn('GuardianSystem', 'Guardian roster full, reward skipped');
+        break;
+      }
+
+      const available = Object.values(this.guardianPool)
+        .filter(g => g.rarities.includes(rarity));
+      if (available.length === 0) break;
+
+      const data = available[Math.floor(Math.random() * available.length)];
+      const guardian = {
+        id: Date.now() + Math.random(), key: data.id, name: data.name,
+        emoji: data.emoji, type: data.type, realm: data.realm,
+        rarity, bonus: this.rollBonus(rarity), summonedAt: Date.now(),
+        special: data.special || null, ability: data.ability || null
+      };
+
+      stateManager.dispatch({ type: 'ADD_GUARDIAN_DIRECT', payload: { guardian } });
+      eventBus.emit('guardian:summoned', guardian);
+      granted.push(guardian);
+
+      logger.info('GuardianSystem', `Granted ${rarity} guardian: ${guardian.name}`);
+    }
+
+    return granted;
+  }
+
+  /**
    * Get rarity display name
    */
   getRarityName(rarity) {

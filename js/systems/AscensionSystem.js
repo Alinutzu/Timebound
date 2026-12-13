@@ -122,6 +122,13 @@ class AscensionSystem {
    * Confirm and execute ascension
    */
   confirmAscend() {
+    const canAscend = this.canAscend();
+    
+    if (!canAscend.can) {
+      logger.warn('AscensionSystem', 'Cannot confirm ascend:', canAscend.reason);
+      eventBus.emit('ascension:failed', canAscend);
+      return false;
+    }
 
      // ===== ADAUGĂ: Save current resources for Quick Start =====
   const stateBefore = stateManager.getState();
@@ -266,13 +273,7 @@ applyQuickStart(previousResources = null) {
    */
   getUnlockedAchievementsCount() {
     const state = stateManager.getState();
-    let count = 0;
-    
-    for (let achievement of Object.values(state.achievements)) {
-      if (achievement.unlocked) count++;
-    }
-    
-    return count;
+    return state.achievements?.unlocked?.length || 0;
   }
   
   /**

@@ -9159,6 +9159,7 @@ var _EventBus = _interopRequireDefault(require("../utils/EventBus.js"));
 var _Logger = _interopRequireDefault(require("../utils/Logger.js"));
 var _LifecycleManager = _interopRequireDefault(require("../core/LifecycleManager.js"));
 var _ResourceAPI = _interopRequireDefault(require("../api/ResourceAPI.js"));
+var _GuardianSystem = _interopRequireDefault(require("./GuardianSystem.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
@@ -9391,6 +9392,11 @@ var AchievementSystem = /*#__PURE__*/function () {
         var _Object$entries2$_i = _slicedToArray(_Object$entries2[_i2], 2),
           resource = _Object$entries2$_i[0],
           amount = _Object$entries2$_i[1];
+        // Guardian rewards are objects, not resource amounts
+        if (resource === 'legendaryGuardian') {
+          _GuardianSystem["default"].grantGuaranteed((amount === null || amount === void 0 ? void 0 : amount.rarity) || 'legendary', 1);
+          continue;
+        }
         _ResourceAPI["default"].add(resource, amount);
 
         // Track gem earnings
@@ -9419,6 +9425,7 @@ var AchievementSystem = /*#__PURE__*/function () {
         var _ref2 = _slicedToArray(_ref, 2),
           r = _ref2[0],
           a = _ref2[1];
+        if (r === 'legendaryGuardian') return '1 🐉 legendary guardian';
         var icons = {
           gems: '💎',
           crystals: '💠',
@@ -9651,7 +9658,7 @@ window.claimAchievement = function (achievementKey) {
 };
 var _default = exports["default"] = achievementSystem;
 
-},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../data/achievements.js":10,"../utils/EventBus.js":67,"../utils/Logger.js":69}],22:[function(require,module,exports){
+},{"../api/ResourceAPI.js":2,"../core/LifecycleManager.js":5,"../core/StateManager.js":8,"../data/achievements.js":10,"../utils/EventBus.js":67,"../utils/Logger.js":69,"./GuardianSystem.js":26}],22:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9791,6 +9798,13 @@ var AscensionSystem = /*#__PURE__*/function () {
   }, {
     key: "confirmAscend",
     value: function confirmAscend() {
+      var canAscend = this.canAscend();
+      if (!canAscend.can) {
+        _Logger["default"].warn('AscensionSystem', 'Cannot confirm ascend:', canAscend.reason);
+        _EventBus["default"].emit('ascension:failed', canAscend);
+        return false;
+      }
+
       // ===== ADAUGĂ: Save current resources for Quick Start =====
       var stateBefore = _StateManager["default"].getState();
       var previousResources = {
@@ -9937,13 +9951,9 @@ var AscensionSystem = /*#__PURE__*/function () {
   }, {
     key: "getUnlockedAchievementsCount",
     value: function getUnlockedAchievementsCount() {
+      var _state$achievements;
       var state = _StateManager["default"].getState();
-      var count = 0;
-      for (var _i3 = 0, _Object$values3 = Object.values(state.achievements); _i3 < _Object$values3.length; _i3++) {
-        var achievement = _Object$values3[_i3];
-        if (achievement.unlocked) count++;
-      }
-      return count;
+      return ((_state$achievements = state.achievements) === null || _state$achievements === void 0 || (_state$achievements = _state$achievements.unlocked) === null || _state$achievements === void 0 ? void 0 : _state$achievements.length) || 0;
     }
 
     /**
@@ -9954,8 +9964,8 @@ var AscensionSystem = /*#__PURE__*/function () {
     value: function getBossProgress() {
       var state = _StateManager["default"].getState();
       var defeated = 0;
-      for (var _i4 = 0, _Object$values4 = Object.values(state.bosses); _i4 < _Object$values4.length; _i4++) {
-        var boss = _Object$values4[_i4];
+      for (var _i3 = 0, _Object$values3 = Object.values(state.bosses); _i3 < _Object$values3.length; _i3++) {
+        var boss = _Object$values3[_i3];
         if (boss.defeated) defeated++;
       }
       return defeated;
@@ -12276,6 +12286,52 @@ var GuardianSystem = /*#__PURE__*/function () {
       });
       _EventBus["default"].emit('guardian:summoned', guardian);
       return guardian;
+    }
+
+    /**
+     * Grant guardians of a fixed rarity, ignoring gems (rewards, packs)
+     */
+  }, {
+    key: "grantGuaranteed",
+    value: function grantGuaranteed() {
+      var rarity = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'legendary';
+      var count = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
+      var MAX_GUARDIANS = 20;
+      var granted = [];
+      for (var i = 0; i < count; i++) {
+        if (this.getGuardians().length >= MAX_GUARDIANS) {
+          _Logger["default"].warn('GuardianSystem', 'Guardian roster full, reward skipped');
+          break;
+        }
+        var available = Object.values(this.guardianPool).filter(function (g) {
+          return g.rarities.includes(rarity);
+        });
+        if (available.length === 0) break;
+        var data = available[Math.floor(Math.random() * available.length)];
+        var guardian = {
+          id: Date.now() + Math.random(),
+          key: data.id,
+          name: data.name,
+          emoji: data.emoji,
+          type: data.type,
+          realm: data.realm,
+          rarity: rarity,
+          bonus: this.rollBonus(rarity),
+          summonedAt: Date.now(),
+          special: data.special || null,
+          ability: data.ability || null
+        };
+        _StateManager["default"].dispatch({
+          type: 'ADD_GUARDIAN_DIRECT',
+          payload: {
+            guardian: guardian
+          }
+        });
+        _EventBus["default"].emit('guardian:summoned', guardian);
+        granted.push(guardian);
+        _Logger["default"].info('GuardianSystem', "Granted ".concat(rarity, " guardian: ").concat(guardian.name));
+      }
+      return granted;
     }
 
     /**
